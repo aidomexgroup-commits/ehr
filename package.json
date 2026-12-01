@@ -1,11 +1,14 @@
 {
-  "name": "ehr",
+  "name": "erikot-api",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "npm run dev --prefix apps/web",
-    "build": "npm run build --prefix apps/web",
-    "check": "npm run check --prefix apps/web"
+    "build": "npm ci --prefix apps/web --no-audit --no-fund && npm run build --prefix apps/web",
+    "check": "npm run lint --prefix apps/web",
+    "deploy": "wrangler deploy --env production"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "wrangler": "^4.152.0"
+  }
 }
