@@ -1,3 +1,6 @@
+import { LegalPageLayout } from '@/components/LegalPageLayout';
+import { getLegalDocument } from '@/lib/legal';
+
 export function TermsPage() {
-  return <div style={{ padding: 20 }}>Terms</div>;
+  return <LegalPageLayout document={getLegalDocument('terms')} />;
 }

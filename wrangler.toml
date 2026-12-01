@@ -1,0 +1,61 @@
+name = "erikot-api"
+main = "worker/src/index.ts"
+compatibility_date = "2026-11-30"
+
+[vars]
+APP_ORIGIN = "https://erikot.site"
+
+[d1_databases]
+binding = "DB"
+database_name = "erikot-dev-db"
+# database_id is set after `npx wrangler d1 create erikot-dev-db`.
+# Insert the returned UUID here, for example:
+# database_id = "<D1_DATABASE_ID>"
+migrations_dir = "db/migrations"
+
+[r2_buckets]
+binding = "PROPERTY_IMAGES"
+bucket_name = "erikot-dev-images"
+# bucket_name is created with `npx wrangler r2 bucket create erikot-dev-images`.
+
+# Worker secrets (set with `npx wrangler secret put`, never committed):
+# SESSION_SECRET
+# AUDIT_SIGNING_KEY
+# MFA_ENCRYPTION_KEY
+# TURNSTILE_SECRET
+
+[env.staging]
+name = "erikot-api-staging"
+main = "worker/src/index.ts"
+compatibility_date = "2026-11-30"
+
+[vars.staging]
+APP_ORIGIN = "https://staging.erikot.example"
+
+[d1_databases.staging]
+binding = "DB"
+database_name = "erikot-staging-db"
+# database_id = "<STAGING_D1_DATABASE_ID>"
+migrations_dir = "db/migrations"
+
+[r2_buckets.staging]
+binding = "PROPERTY_IMAGES"
+bucket_name = "erikot-staging-images"
+
+[env.production]
+name = "erikot-api"
+main = "worker/src/index.ts"
+compatibility_date = "2026-11-30"
+
+[vars.production]
+APP_ORIGIN = "https://erikot.site"
+
+[d1_databases.production]
+binding = "DB"
+database_name = "erikot-production-db"
+# database_id = "<PRODUCTION_D1_DATABASE_ID>"
+migrations_dir = "db/migrations"
+
+[r2_buckets.production]
+binding = "PROPERTY_IMAGES"
+bucket_name = "erikot-production-images"

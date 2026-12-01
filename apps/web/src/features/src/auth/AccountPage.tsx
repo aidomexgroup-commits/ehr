@@ -1,11 +1,11 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
 
 export function AccountPage() {
-  const navigate = useNavigate();
+
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ displayName: 'Nsubuga Sponsors', phone: '+256772123456', bio: 'We rent out well-located rooms and houses across Kampala.' });
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +48,7 @@ export function AccountPage() {
             </div>
           </nav>
           <div className="account-card card" data-what="account">
-            <div className="card-media"><img src="assets/3ab373ea-94d8-4ab5-ac77-a74abfcecb58.png" alt="Account" width={220} height={154} loading="lazy" className="card-media-img" /></div>
+            <div className="card-media"><img src="/assets/3ab373ea-94d8-4ab5-ac77-a74abfcecb58.png" alt="Account" width={220} height={154} loading="lazy" className="card-media-img" /></div>
             <div className="card-body">
               <span className="card-sub">Current user</span>
               <h3 className="card-title">Nsubuga Sponsors</h3>

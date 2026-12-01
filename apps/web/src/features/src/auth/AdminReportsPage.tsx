@@ -3,9 +3,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
-import { UGANDA_TOP_TOWNS } from '@/lib/locations';
 
-const TOWN = UGANDA_TOP_TOWNS.find((t) => t.slug === 'kampala')?.name ?? 'Kampala';
 
 type Severity = 'low' | 'medium' | 'high';
 
@@ -73,7 +71,7 @@ const reports: Report[] = [
   },
 ];
 
-const STATUS_OPTIONS: { value: Report['status']; label: string }[] = [
+const STATUS_OPTIONS: { value: Report['status'] | 'all'; label: string }[] = [
   { value: 'open', label: 'Open' },
   { value: 'in_review', label: 'In review' },
   { value: 'resolved', label: 'Resolved' },

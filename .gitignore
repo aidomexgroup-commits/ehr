@@ -1,0 +1,8 @@
+worker/.dev.vars
+worker/node_modules
+node_modules
+dist
+ssr-out
+.vite
+*.tsbuildinfo
+.DS_Store

@@ -1,11 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
 
 export function ForgotPasswordPage() {
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -70,7 +69,7 @@ export function ForgotPasswordPage() {
             {errors.submit && <p className="auth-error" role="alert">{errors.submit}</p>}
             <div className="field">
               <label className="field-label" htmlFor="contact">Phone or email</label>
-              <input id="contact" className="input" type="text" placeholder="+256772123456 or email" value={form.contact} onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))} autocomplete="username" />
+              <input id="contact" className="input" type="text" placeholder="+256772123456 or email" value={form.contact} onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))} autoComplete="username" />
               {fieldError('contact') && <p className="field-error">{errors.contact}</p>}
               <p className="field-hint">Use the same contact you used when you registered.</p>
             </div>

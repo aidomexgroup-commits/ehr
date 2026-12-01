@@ -4,9 +4,6 @@ import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
 import { formatPrice } from '@/lib/format';
-import { UGANDA_TOP_TOWNS } from '@/lib/locations';
-
-const TOWN = UGANDA_TOP_TOWNS.find((t) => t.slug === 'kampala')?.name ?? 'Kampala';
 
 type Status = 'published' | 'draft' | 'pending' | 'archived';
 
@@ -115,13 +112,6 @@ const STATUS_LABELS: Record<Status, string> = {
   archived: 'Archived',
 };
 
-const STATUS_ACTIONS: Record<Status, { active?: string }> = {
-  published: { active: 'edit' },
-  draft: { active: 'edit' },
-  pending: {},
-  archived: {},
-};
-
 export function DashboardListingsPage() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<Status | 'all'>('all');
@@ -136,7 +126,6 @@ export function DashboardListingsPage() {
 
   const togglePublish = (id: string, current: Status) => {
     if (current === 'pending') return;
-    const target = current === 'published' ? 'archived' : 'draft';
     setShowConfirm(id);
     setDraftListing(listings.find((l) => l.id === id));
     if (current === 'published') {

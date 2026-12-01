@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
@@ -22,6 +22,7 @@ interface AdminListing {
   views: number;
   reports: number;
   createdAt: string;
+  description?: string;
   flaggedReason?: string;
 }
 
@@ -42,19 +43,18 @@ const QUEUE: { value: QueueStatus; label: string }[] = [
 ];
 
 export function AdminListingsPage() {
-  const navigate = useNavigate();
+
   const [queue, setQueue] = useState<QueueStatus>('pending');
-  const [actions, setActions] = useState<Record<string, string>>({});
+
   const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({});
 
   const filtered = queue === 'all' ? listings : listings.filter((l) => l.status === queue);
 
-  async function performAction(listing: AdminListing, action: string) {
+  async function performAction(listing: AdminListing, _action: string) {
     if (!actionLoading[listing.id]) {
       setActionLoading((a) => ({ ...a, [listing.id]: true }));
       try {
         await new Promise((r) => setTimeout(r, 600));
-        setActions((a) => ({ ...a, [listing.id]: action }));
         setActionLoading((a) => ({ ...a, [listing.id]: false }));
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch {
@@ -129,7 +129,7 @@ export function AdminListingsPage() {
                       <span className="listing-town" data-what="town"><Icon name="mapPin" size={12} aria-hidden="true" /> {listing.town}</span>
                     </div>
                     <h3 className="listing-title" data-what="title">{listing.title}</h3>
-                    <p className="listing-desc" data-what="desc">{listing.description.slice(0, 120)}{listing.description.length > 120 ? '…' : ''}</p>
+                    <p className="listing-desc" data-what="desc">{listing.description?.slice(0, 120)}{listing.description!.length > 120 ? '…' : ''}</p>
                     <div className="listing-footer" data-what="footer">
                       <span className="listing-stats" data-what="stats">
                         <Icon name="eye" size={12} aria-hidden="true" /> {listing.views} views

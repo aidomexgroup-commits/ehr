@@ -35,6 +35,28 @@ export interface Listing {
   visibility?: ListingVisibility;
   videos?: string[];
   videoThumbnail?: string;
+
+  // Public reference and pricing detail
+  reference?: string;
+  depositAmount?: number | null;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  furnished?: boolean;
+  selfContained?: boolean;
+  shortStay?: boolean;
+  availability?: 'available' | 'occupied' | 'unavailable' | 'unknown';
+
+  // Geographic fields. Coordinates are only published when permitted by
+  // locationVisibility; the API must apply the same rule server-side.
+  country?: string;
+  district?: string;
+  neighbourhood?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  locationPrecision?: 'exact' | 'street' | 'neighbourhood' | 'town' | 'district';
+  locationVisibility?: 'exact' | 'approximate' | 'hidden';
+
+  gallery?: ListingGalleryItem[];
 }
 
 export interface ListingDraft {

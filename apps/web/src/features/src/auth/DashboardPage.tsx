@@ -76,7 +76,7 @@ export function DashboardPage() {
                     </div>
                     <h3 className="listing-title">{listing.title}</h3>
                     <div className="listing-row">
-                      <span className="listing-town"><Icon name="mapPin" size={12} aria-hidden="true" /> {listing.town ?? TOWN}</span>
+                      <span className="listing-town"><Icon name="mapPin" size={12} aria-hidden="true" /> {(listing as { town?: string }).town ?? TOWN}</span>
                       <span className="listing-date">{listing.createdAt}</span>
                     </div>
                   </div>

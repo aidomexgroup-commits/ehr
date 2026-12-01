@@ -49,13 +49,13 @@ export function LoginPage() {
             {errors.submit && <p className="auth-error" role="alert">{errors.submit}</p>}
             <div className="field">
               <label className="field-label" htmlFor="phone">Phone or email</label>
-              <input id="phone" className="input" type="text" placeholder="+256772123456 or email" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} autocomplete="username" />
+              <input id="phone" className="input" type="text" placeholder="+256772123456 or email" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} autoComplete="username" />
               {fieldError('phone') && <p className="field-error">{errors.phone}</p>}
               <p className="field-hint">Enter the phone or email you used when registering.</p>
             </div>
             <div className="field">
               <label className="field-label" htmlFor="password">Password</label>
-              <input id="password" className="input" type="password" placeholder="Password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} autocomplete="current-password" />
+              <input id="password" className="input" type="password" placeholder="Password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} autoComplete="current-password" />
               {fieldError('password') && <p className="field-error">{errors.password}</p>}
             </div>
             <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>

@@ -1,19 +1,17 @@
-import { useState, useMemo, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
 import {
   formatPrice,
-  formatPricePerPeriod,
   classNames,
   truncate,
   highlightTerm,
   priceColor,
 } from '@/lib/format';
-import { UGANDA_TOP_TOWNS, KAMPALA_NEIGHBOURHOODS } from '@/lib/locations';
-import { getPublishedListings, getCategories, getLocations } from '@/lib/api';
-import { Listing, SearchParams, SearchResult, SearchSort, PriceRangeOption, BedroomOption, Category } from '@/lib/types';
+import { UGANDA_TOP_TOWNS } from '@/lib/locations';
+import { Listing, SearchSort, PriceRangeOption, BedroomOption, Category } from '@/lib/types';
 
 // Curated sample listings used until the backend is live.
 const CURATED_LISTINGS: Listing[] = [
@@ -32,7 +30,7 @@ const CURATED_LISTINGS: Listing[] = [
   },
   {
     id: 'cur-2',
-    slug: 'single-room-in-kireka',
+    slug: 'single-room-kireka',
     title: 'Single room in Kireka',
     description: 'A single room in a quiet area near schools and a market. Good for a student or first jobholder.',
     image: 'Golden-Hour Hillside Settlement.png',
@@ -160,7 +158,6 @@ const SORT_OPTIONS: { value: SearchSort; label: string }[] = [
 ];
 
 export function SearchPage() {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [q, setQ] = useState(searchParams.get('q') ?? '');
@@ -178,27 +175,10 @@ export function SearchPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [categories, setCategories] = useState<Category[]>(CATEGORY_OPTIONS);
-  const [locations, setLocations] = useState<{ slug: string; name: string; type: 'town' | 'neighbourhood' }[]>([]);
   const [results, setResults] = useState<Listing[]>(CURATED_LISTINGS);
   const [total, setTotal] = useState(CURATED_LISTINGS.length);
-  const [appliedFilters, setAppliedFilters] = useState<SearchParams>({});
 
   useEffect(() => {
-    const params: SearchParams = {
-      q: q || undefined,
-      town: town || undefined,
-      categoryId: categoryId || undefined,
-      bedrooms: bedrooms ? Number(bedrooms) : undefined,
-      minPrice: minPrice ? Number(minPrice) : undefined,
-      maxPrice: maxPrice ? Number(maxPrice) : undefined,
-      furnished: furnished || undefined,
-      selfContained: selfContained || undefined,
-      shortStay: shortStay || undefined,
-      sort,
-      page,
-    };
-    setAppliedFilters(params);
     setLoading(true);
     setError(null);
     setSearchParams(
@@ -270,20 +250,6 @@ export function SearchPage() {
       setLoading(false);
     }, 250);
   }, [q, town, categoryId, bedrooms, minPrice, maxPrice, furnished, selfContained, shortStay, sort, page]);
-
-  const querystring = buildQueryString({
-    q,
-    town,
-    categoryId,
-    bedrooms,
-    minPrice,
-    maxPrice,
-    furnished,
-    selfContained,
-    shortStay,
-    sort,
-    page,
-  });
 
   const hasActiveFilters = !!(q || town || categoryId || bedrooms || minPrice || maxPrice || furnished || selfContained || shortStay);
 
@@ -719,18 +685,3 @@ export function SearchPage() {
   );
 }
 
-function buildQueryString(params: SearchParams): string {
-  const qs = new URLSearchParams();
-  if (params.q) qs.set('q', params.q);
-  if (params.town) qs.set('town', params.town);
-  if (params.categoryId) qs.set('categoryId', params.categoryId);
-  if (params.bedrooms) qs.set('bedrooms', String(params.bedrooms));
-  if (params.minPrice) qs.set('minPrice', String(params.minPrice));
-  if (params.maxPrice) qs.set('maxPrice', String(params.maxPrice));
-  if (params.furnished) qs.set('furnished', 'true');
-  if (params.selfContained) qs.set('selfContained', 'true');
-  if (params.shortStay) qs.set('shortStay', 'true');
-  if (params.sort) qs.set('sort', params.sort);
-  if (params.page) qs.set('page', String(params.page));
-  return qs.toString();
-}

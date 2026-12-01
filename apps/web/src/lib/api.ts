@@ -22,6 +22,22 @@ export interface Listing {
   rating?: number;
   createdAt: string;
   visibility?: 'public' | 'phone' | 'whatsapp';
+  /** Public reference shown to users and included in contact messages. */
+  reference?: string;
+  depositAmount?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  furnished?: boolean;
+  selfContained?: boolean;
+  shortStay?: boolean;
+  availability?: 'available' | 'occupied' | 'unavailable' | 'unknown';
+  district?: string;
+  neighbourhood?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  locationPrecision?: 'exact' | 'street' | 'neighbourhood' | 'town' | 'district';
+  locationVisibility?: 'exact' | 'approximate' | 'hidden';
+  gallery?: { type: 'image' | 'video'; url: string; alt: string; thumbnail?: string; label?: string }[];
 }
 
 // The bias toward affordable rentals is a first-class requirement.
@@ -49,7 +65,7 @@ export function listingIsPublic(listing: Listing | undefined): listing is Listin
   return !!(listing && listing.visibility !== 'phone' && listing.visibility !== 'whatsapp');
 }
 
-export function listingCanShowPhone(listing: Listing | undefined, currentUserId?: string): boolean {
+export function listingCanShowPhone(listing: Listing | undefined, _currentUserId?: string): boolean {
   if (!listing) return false;
   if (listing.visibility === 'public') return true;
   if (listing.visibility === 'phone') return !!listing.contact?.showPhone;
@@ -57,7 +73,7 @@ export function listingCanShowPhone(listing: Listing | undefined, currentUserId?
   return false;
 }
 
-export function listingCanShowWhatsApp(listing: Listing | undefined, currentUserId?: string): boolean {
+export function listingCanShowWhatsApp(listing: Listing | undefined, _currentUserId?: string): boolean {
   if (!listing) return false;
   if (listing.visibility === 'public') return true;
   if (listing.visibility === 'phone') return !!listing.contact?.showPhone;
@@ -111,7 +127,10 @@ export async function fetchApi<T>(
 
 // Optional feature flag for dev so developers can disable API calls and
 // force the fallback sample data paths.
-export const API_ENABLED = !!(import.meta.env as any).VITE_API_ENABLED ?? true;
+export const API_ENABLED: boolean =
+  (import.meta.env as any).VITE_API_ENABLED === undefined
+    ? true
+    : !!(import.meta.env as any).VITE_API_ENABLED;
 
 // Convenience helpers bound to known API shapes. Each returns a FetchResult
 // so callers can decide how to display errors or fall back to sample data.
@@ -132,6 +151,49 @@ export const api = {
 
   /** Featured listings (curated homepage set) */
   featured: () => fetchApi<Listing[]>('/api/v1/featured'),
+
+  /** Map discovery: bounded viewport query, never the whole table. */
+  mapListings: (params?: Record<string, string | number | undefined>) => {
+    const qs = params
+      ? new URLSearchParams(
+          Object.entries(params)
+            .filter(([, v]) => v !== undefined && v !== null && v !== '')
+            .map(([k, v]) => [k, String(v)]),
+        ).toString()
+      : '';
+    return fetchApi<ListResponse>(`/api/v1/map/listings${qs ? `?${qs}` : ''}`);
+  },
+
+  /** Legal acceptance record (auditable consent trail). */
+  recordLegalAcceptance: (body: {
+    documentType: string;
+    documentVersion: string;
+    consentType: string;
+    subjectRef?: string;
+    accountOrListingRef?: string | null;
+    acceptedAt?: string;
+  }) =>
+    fetchApi<{ id: string }>('/api/v1/legal/acceptances', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+
+  /** Withdraw a consent (for example, marketing). */
+  withdrawLegalAcceptance: (body: { documentType: string; consentType: string; withdrawnAt?: string }) =>
+    fetchApi<unknown>('/api/v1/legal/acceptances/withdraw', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+
+  /** Public: report a listing. */
+  reportListing: (listingId: string, body: { reason: string; details?: string; reporterContact?: string }) =>
+    fetchApi<{ id: string }>(`/api/v1/published/${encodeURIComponent(listingId)}/reports`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
 
   /** Search autocomplete for towns, districts and neighborhoods */
   locations: () => fetchApi<LocationAutocomplete>('/api/v1/locations'),
@@ -283,6 +345,22 @@ export interface Listing {
   rating?: number;
   createdAt: string;
   visibility?: 'public' | 'phone' | 'whatsapp';
+  /** Public reference shown to users and included in contact messages. */
+  reference?: string;
+  depositAmount?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  furnished?: boolean;
+  selfContained?: boolean;
+  shortStay?: boolean;
+  availability?: 'available' | 'occupied' | 'unavailable' | 'unknown';
+  district?: string;
+  neighbourhood?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  locationPrecision?: 'exact' | 'street' | 'neighbourhood' | 'town' | 'district';
+  locationVisibility?: 'exact' | 'approximate' | 'hidden';
+  gallery?: { type: 'image' | 'video'; url: string; alt: string; thumbnail?: string; label?: string }[];
 }
 
 export interface ListingContact {
@@ -348,6 +426,22 @@ export interface Listing {
   rating?: number;
   createdAt: string;
   visibility?: 'public' | 'phone' | 'whatsapp';
+  /** Public reference shown to users and included in contact messages. */
+  reference?: string;
+  depositAmount?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  furnished?: boolean;
+  selfContained?: boolean;
+  shortStay?: boolean;
+  availability?: 'available' | 'occupied' | 'unavailable' | 'unknown';
+  district?: string;
+  neighbourhood?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  locationPrecision?: 'exact' | 'street' | 'neighbourhood' | 'town' | 'district';
+  locationVisibility?: 'exact' | 'approximate' | 'hidden';
+  gallery?: { type: 'image' | 'video'; url: string; alt: string; thumbnail?: string; label?: string }[];
 }
 
 export interface ListingDraft {
@@ -560,15 +654,55 @@ export interface Report {
 // remains real during development.
 // ---------------------------------------------------------------------------
 
-export function getFeaturedListings(): Listing[] {
-  if (!API_ENABLED) return FALLBACK_FEATURED;
-  const res = api.featured();
-  return res.then((r) => (r.ok ? r.data : FALLBACK_FEATURED));
+export function getFeaturedListings(): Promise<Listing[]> {
+  if (!API_ENABLED) return Promise.resolve(FALLBACK_FEATURED);
+  return api.featured().then((r) => (r.ok ? r.data : FALLBACK_FEATURED));
 }
 
 export function getPublishedListings(params?: Record<string, string | number | boolean | undefined>): Promise<FetchResult<ListResponse>> {
   if (!API_ENABLED) return Promise.resolve({ ok: true, data: { results: FALLBACK_PUBLISHED, total: FALLBACK_PUBLISHED.length, page: 1, pageSize: 20 } });
   return api.list(params);
+}
+
+export function getMapListings(params: Record<string, string | number | undefined>): Promise<FetchResult<ListResponse>> {
+  if (!API_ENABLED) {
+    const south = params.south != null ? Number(params.south) : null;
+    const west = params.west != null ? Number(params.west) : null;
+    const north = params.north != null ? Number(params.north) : null;
+    const east = params.east != null ? Number(params.east) : null;
+    const category = params.category as string | undefined;
+    const minRent = params.minRent != null && params.minRent !== '' ? Number(params.minRent) : null;
+    const maxRent = params.maxRent != null && params.maxRent !== '' ? Number(params.maxRent) : null;
+    const limit = params.limit != null ? Number(params.limit) : 60;
+
+    const filtered = FALLBACK_PUBLISHED.filter((listing) => {
+      if (category && listing.categoryId !== category) return false;
+      if (minRent != null && listing.rentAmount < minRent) return false;
+      if (maxRent != null && listing.rentAmount > maxRent) return false;
+      if (
+        listing.latitude != null &&
+        listing.longitude != null &&
+        south != null && west != null && north != null && east != null
+      ) {
+        if (listing.latitude < south || listing.latitude > north) return false;
+        if (listing.longitude < west || listing.longitude > east) return false;
+      }
+      return true;
+    });
+
+    return Promise.resolve({
+      ok: true,
+      data: { results: filtered.slice(0, limit), total: filtered.length, page: 1, pageSize: limit },
+    });
+  }
+  return api.mapListings(params);
+}
+
+/** Look up a curated sample listing by slug when the API is unavailable. */
+export function fallbackListingBySlug(slug: string): Listing | null {
+  return FALLBACK_PUBLISHED.find((item) => item.slug === slug) ??
+    FALLBACK_FEATURED.find((item) => item.slug === slug) ??
+    null;
 }
 
 export function getListing(slug: string): Promise<FetchResult<Listing>> {
@@ -605,10 +739,22 @@ const FALLBACK_FEATURED: Listing[] = [
     categoryId: 'self-contained',
     rating: 4.5,
     createdAt: '2024-08-12',
+    reference: 'EHR-SAMPLE-001',
+    depositAmount: 180000,
+    bedrooms: 1,
+    bathrooms: 1,
+    selfContained: true,
+    availability: 'unknown',
+    district: 'Kampala',
+    neighbourhood: 'Central Kampala',
+    latitude: 0.3476,
+    longitude: 32.5825,
+    locationPrecision: 'town',
+    locationVisibility: 'approximate',
   },
   {
     id: 'feat-2',
-    slug: 'single-room-in-kireka',
+    slug: 'single-room-kireka',
     title: 'Single room in Kireka',
     description: 'A single room in a quiet area near schools and a market. Good for a student or first jobholder.',
     image: 'Golden-Hour Hillside Settlement.png',
@@ -618,6 +764,15 @@ const FALLBACK_FEATURED: Listing[] = [
     categoryId: 'single-room',
     rating: 4.2,
     createdAt: '2024-08-10',
+    reference: 'EHR-SAMPLE-002',
+    bedrooms: 1,
+    availability: 'unknown',
+    district: 'Wakiso',
+    neighbourhood: 'Kireka',
+    latitude: 0.3514,
+    longitude: 32.6647,
+    locationPrecision: 'town',
+    locationVisibility: 'approximate',
   },
   {
     id: 'feat-3',
@@ -631,6 +786,16 @@ const FALLBACK_FEATURED: Listing[] = [
     categoryId: 'two-bedroom',
     rating: 4.7,
     createdAt: '2024-08-05',
+    reference: 'EHR-SAMPLE-003',
+    bedrooms: 2,
+    bathrooms: 1,
+    availability: 'unknown',
+    district: 'Kampala',
+    neighbourhood: 'Bwaise',
+    latitude: 0.3536,
+    longitude: 32.5536,
+    locationPrecision: 'neighbourhood',
+    locationVisibility: 'approximate',
   },
   {
     id: 'feat-4',
@@ -644,10 +809,20 @@ const FALLBACK_FEATURED: Listing[] = [
     categoryId: 'studio',
     rating: 4.3,
     createdAt: '2024-08-01',
+    reference: 'EHR-SAMPLE-004',
+    bedrooms: 0,
+    bathrooms: 1,
+    availability: 'unknown',
+    district: 'Kampala',
+    neighbourhood: 'Mpererwe',
+    latitude: 0.3912,
+    longitude: 32.5911,
+    locationPrecision: 'neighbourhood',
+    locationVisibility: 'approximate',
   },
 ];
 
-const FALLBACK_PUBLISHED = [
+const FALLBACK_PUBLISHED: Listing[] = [
   {
     id: 'pub-1',
     slug: 'self-contained-room-near-town',
@@ -660,6 +835,18 @@ const FALLBACK_PUBLISHED = [
     categoryId: 'self-contained',
     rating: 4.5,
     createdAt: '2024-08-12',
+    reference: 'EHR-SAMPLE-001',
+    depositAmount: 180000,
+    bedrooms: 1,
+    bathrooms: 1,
+    selfContained: true,
+    availability: 'unknown',
+    district: 'Kampala',
+    neighbourhood: 'Central Kampala',
+    latitude: 0.3476,
+    longitude: 32.5825,
+    locationPrecision: 'town',
+    locationVisibility: 'approximate',
   },
   {
     id: 'pub-2',
@@ -673,6 +860,15 @@ const FALLBACK_PUBLISHED = [
     categoryId: 'single-room',
     rating: 4.2,
     createdAt: '2024-08-10',
+    reference: 'EHR-SAMPLE-002',
+    bedrooms: 1,
+    availability: 'unknown',
+    district: 'Wakiso',
+    neighbourhood: 'Kireka',
+    latitude: 0.3514,
+    longitude: 32.6647,
+    locationPrecision: 'town',
+    locationVisibility: 'approximate',
   },
   {
     id: 'pub-3',
@@ -686,6 +882,16 @@ const FALLBACK_PUBLISHED = [
     categoryId: 'two-bedroom',
     rating: 4.7,
     createdAt: '2024-08-05',
+    reference: 'EHR-SAMPLE-003',
+    bedrooms: 2,
+    bathrooms: 1,
+    availability: 'unknown',
+    district: 'Kampala',
+    neighbourhood: 'Bwaise',
+    latitude: 0.3536,
+    longitude: 32.5536,
+    locationPrecision: 'neighbourhood',
+    locationVisibility: 'approximate',
   },
   {
     id: 'pub-4',
@@ -699,6 +905,16 @@ const FALLBACK_PUBLISHED = [
     categoryId: 'studio',
     rating: 4.3,
     createdAt: '2024-08-01',
+    reference: 'EHR-SAMPLE-004',
+    bedrooms: 0,
+    bathrooms: 1,
+    availability: 'unknown',
+    district: 'Kampala',
+    neighbourhood: 'Mpererwe',
+    latitude: 0.3912,
+    longitude: 32.5911,
+    locationPrecision: 'neighbourhood',
+    locationVisibility: 'approximate',
   },
 ];
 

@@ -1,3 +1,6 @@
+import { LegalPageLayout } from '@/components/LegalPageLayout';
+import { getLegalDocument } from '@/lib/legal';
+
 export function PrivacyPage() {
-  return <div style={{ padding: 20 }}>Privacy</div>;
+  return <LegalPageLayout document={getLegalDocument('privacy')} />;
 }

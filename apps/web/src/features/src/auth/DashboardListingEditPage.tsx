@@ -1,5 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { useState, useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { useState, useCallback } from 'react';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
@@ -23,12 +23,12 @@ const EXISTING_LISTING = {
   facilities: ['water', 'electricity', 'security', 'parking', 'compound'],
   notes: '',
   images: ['Golden-Hour Row Houses.png'],
-  videos: [],
+  videos: [] as string[],
   shortStay: false,
   contactPhone: '+256772123456',
   contactWhatsapp: true,
   contactEmail: 'landlord@example.com',
-  status: 'pending' as const,
+  status: 'pending' as string,
   createdAt: 'Oct 5',
   updatedAt: 'Oct 5',
   views: 87,
@@ -107,14 +107,13 @@ const RENT_OPTIONS = [
 ];
 
 export function DashboardListingEditPage() {
-  const navigate = useNavigate();
 
   const [form, setForm] = useState(EXISTING_LISTING);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [changed, setChanged] = useState(false);
+  const [, setChanged] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const update = useCallback((key: keyof typeof form, value: unknown) => {
@@ -124,18 +123,8 @@ export function DashboardListingEditPage() {
     if (errors[key]) setErrors((e) => ({ ...e, [key]: '' }));
   }, [form, errors]);
 
-  const toggleFacility = useCallback((f) => {
+  const toggleFacility = useCallback((f: string) => {
     setForm((x) => ({ ...x, facilities: x.facilities.includes(f) ? x.facilities.filter((y) => y !== f) : [...x.facilities, f] }));
-    setChanged(true);
-  }, []);
-
-  const toggleImage = useCallback((i: number) => {
-    setForm((x) => ({ ...x, images: x.images.filter((_, j) => j !== i) }));
-    setChanged(true);
-  }, []);
-
-  const toggleVideo = useCallback((i: number) => {
-    setForm((x) => ({ ...x, videos: x.videos.filter((_, j) => j !== i) }));
     setChanged(true);
   }, []);
 
@@ -250,7 +239,7 @@ export function DashboardListingEditPage() {
 
       {form.videos.length > 0 && (
         <div className="media-grid" data-what="videos">
-          {form.videos.map((src, i) => (
+          {form.videos.map((_src, i) => (
             <div key={i} className="media-thumb video-thumb" data-what="thumb">
               <div className="video-thumb-inner" data-what="inner">
                 <Icon name="play" size={32} aria-hidden="true" />

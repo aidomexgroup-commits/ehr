@@ -4,7 +4,6 @@ import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
 import { formatRent } from '@/lib/format';
-import { UGANDA_TOP_TOWNS } from '@/lib/locations';
 
 const SAMPLE_REQUESTS = [
   {

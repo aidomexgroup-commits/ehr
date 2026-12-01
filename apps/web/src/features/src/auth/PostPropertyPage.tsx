@@ -4,6 +4,9 @@ import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
 import { classNames } from '@/lib/format';
+import { LocationPicker } from '@/components/LocationPicker';
+import { recordAcceptance } from '@/lib/legalConsent';
+import type { LocationVisibility } from '@/lib/geo';
 
 const CATEGORIES = [
   { id: 'single-room', name: 'Single room' },
@@ -91,6 +94,19 @@ export function PostPropertyPage() {
     stayType: 'long_term',
     facilities: [] as string[],
     images: [] as File[],
+    latitude: null as number | null,
+    longitude: null as number | null,
+    locationVisibility: 'approximate' as LocationVisibility,
+  });
+
+  // Publishing declarations. All five must be confirmed before a listing can
+  // be submitted, and each is recorded with the document version.
+  const [declarations, setDeclarations] = useState({
+    authority: false,
+    accuracy: false,
+    rights: false,
+    rules: false,
+    privacy: false,
   });
 
   function update(field: string, value: unknown) {
@@ -123,6 +139,12 @@ export function PostPropertyPage() {
     if (form.depositAmount && (isNaN(Number(form.depositAmount)) || Number(form.depositAmount) < 0)) next.depositAmount = 'Enter a valid deposit amount.';
     if (form.bedrooms && (isNaN(Number(form.bedrooms)) || Number(form.bedrooms) < 0)) next.bedrooms = 'Enter a valid number.';
     if (form.bathrooms && (isNaN(Number(form.bathrooms)) || Number(form.bathrooms) < 0)) next.bathrooms = 'Enter a valid number.';
+    if (form.locationVisibility === 'exact' && (form.latitude == null || form.longitude == null)) {
+      next.location = 'Place a pin on the map or choose a less precise public location setting.';
+    }
+    if (!declarations.authority || !declarations.accuracy || !declarations.rights || !declarations.rules || !declarations.privacy) {
+      next.declarations = 'Please confirm all of the publishing declarations before saving.';
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -132,7 +154,20 @@ export function PostPropertyPage() {
     if (!runValidation()) return;
     setSubmitting(true);
     try {
-      await new Promise((r) => setTimeout(r, 900));
+      const subjectRef = form.title.trim() || 'listing-draft';
+      await recordAcceptance({
+        documentType: 'terms',
+        consentType: 'listing_declaration',
+        subjectRef,
+        accountOrListingRef: subjectRef,
+      });
+      await recordAcceptance({
+        documentType: 'advertiser',
+        consentType: 'listing_declaration',
+        subjectRef,
+        accountOrListingRef: subjectRef,
+      });
+      await new Promise((r) => setTimeout(r, 500));
       setSubmitted(true);
       navigate(ROUTES.DASHBOARD_LISTINGS, { replace: true });
     } catch {
@@ -321,6 +356,60 @@ export function PostPropertyPage() {
                   <label className="facility-option"><input type="checkbox" checked={form.facilities.includes('short-stay')} onChange={(e) => toggleFacility('short-stay', e.target.checked)} /><span>Short-stay available</span></label>
                 </div>
               </fieldset>
+            </section>
+
+            <section className="form-section">
+              <h2 className="section-title">Property location on the map</h2>
+              <p className="field-hint">
+                Place a pin so renters can find the property on the map. You choose how much of the
+                location is public. Listings without a pin remain discoverable through search.
+              </p>
+              <LocationPicker
+                value={
+                  form.latitude != null && form.longitude != null
+                    ? { lat: form.latitude, lng: form.longitude }
+                    : null
+                }
+                onChange={(next) => {
+                  update('latitude', next ? next.lat : null);
+                  update('longitude', next ? next.lng : null);
+                }}
+                visibility={form.locationVisibility}
+                onVisibilityChange={(next) => update('locationVisibility', next)}
+                townLabel={form.town}
+              />
+              {fieldError('location') && <p className="field-error">{errors.location}</p>}
+            </section>
+
+            <section className="form-section">
+              <h2 className="section-title">Publishing declarations</h2>
+              <p className="field-hint">
+                You must confirm each statement before saving the listing. Your confirmations are
+                recorded with the document version and timestamp.
+              </p>
+              <div className="declarations">
+                <label className="declaration-item">
+                  <input type="checkbox" checked={declarations.authority} onChange={(e) => setDeclarations((d) => ({ ...d, authority: e.target.checked }))} />
+                  <span>I am authorised to advertise this property, as the owner or with the owner's permission.</span>
+                </label>
+                <label className="declaration-item">
+                  <input type="checkbox" checked={declarations.accuracy} onChange={(e) => setDeclarations((d) => ({ ...d, accuracy: e.target.checked }))} />
+                  <span>The property details and prices are accurate to the best of my knowledge, including the rent period and any deposit or fees.</span>
+                </label>
+                <label className="declaration-item">
+                  <input type="checkbox" checked={declarations.rights} onChange={(e) => setDeclarations((d) => ({ ...d, rights: e.target.checked }))} />
+                  <span>I own or have permission to use the photographs and other content I upload.</span>
+                </label>
+                <label className="declaration-item">
+                  <input type="checkbox" checked={declarations.rules} onChange={(e) => setDeclarations((d) => ({ ...d, rules: e.target.checked }))} />
+                  <span>I understand and will follow the listing and moderation rules, including the{' '}<Link to={ROUTES.ADVERTISER_POLICY} target="_blank" rel="noopener noreferrer">Landlord and Advertiser Policy</Link>.</span>
+                </label>
+                <label className="declaration-item">
+                  <input type="checkbox" checked={declarations.privacy} onChange={(e) => setDeclarations((d) => ({ ...d, privacy: e.target.checked }))} />
+                  <span>I have selected an appropriate public location privacy setting and have not published anyone's private address without authorisation.</span>
+                </label>
+              </div>
+              {errors.declarations && <p className="field-error" role="alert">{errors.declarations}</p>}
             </section>
 
             <section className="form-section">
@@ -607,6 +696,34 @@ export function PostPropertyPage() {
           pointer-events: none;
           width: 0.1px;
           height: 0.1px;
+        }
+        .declarations {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-2);
+          margin-top: var(--space-3);
+        }
+        .declaration-item {
+          display: flex;
+          align-items: flex-start;
+          gap: var(--space-2);
+          padding: var(--space-3);
+          border: 1px solid var(--color-border);
+          border-radius: var(--radius);
+          background: white;
+          font-size: 0.83rem;
+          line-height: 1.55;
+          cursor: pointer;
+        }
+        .declaration-item input {
+          accent-color: var(--color-primary);
+          margin-top: 2px;
+          flex: 0 0 auto;
+        }
+        .declaration-item a {
+          color: var(--color-primary-dark);
+          font-weight: 600;
+          text-decoration: underline;
         }
         .price-quick {
           margin-top: var(--space-2);

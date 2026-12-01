@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
+import { recordAcceptance } from '@/lib/legalConsent';
 
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -15,6 +16,12 @@ export function RegisterPage() {
     confirmPassword: '',
   });
 
+  // Mandatory acceptance of the Terms and acknowledgement of the Privacy
+  // Policy. Both start unchecked and are never bundled with marketing.
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [acknowledgePrivacy, setAcknowledgePrivacy] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
+
   function fieldError(field: string): string | null {
     return errors[field] ?? null;
   }
@@ -25,14 +32,26 @@ export function RegisterPage() {
     if (!form.displayName.trim()) next.displayName = 'Enter your name or business name.';
     if (form.displayName.trim().length > 80) next.displayName = 'Name must be 80 characters or fewer.';
     if (!form.phone.trim()) next.phone = 'Enter a phone number.';
+    else if (!/^\+?[0-9\s-]{9,15}$/.test(form.phone.trim())) next.phone = 'Enter a valid phone number.';
     if (!form.password) next.password = 'Choose a password.';
     else if (form.password.length < 8) next.password = 'Password must be at least 8 characters.';
     if (form.password !== form.confirmPassword) next.confirmPassword = 'Passwords do not match.';
+    if (!acceptTerms) next.acceptTerms = 'You must accept the Terms and Conditions to create an account.';
+    if (!acknowledgePrivacy) next.privacy = 'Please acknowledge that you have read the Privacy Policy.';
     setErrors(next);
     if (Object.keys(next).length > 0) return;
+
     setLoading(true);
     try {
-      await new Promise((r) => setTimeout(r, 900));
+      // Record the acceptance before handing over to the authentication flow.
+      const subjectRef = form.phone.trim();
+      await recordAcceptance({ documentType: 'terms', consentType: 'account_terms', subjectRef });
+      await recordAcceptance({ documentType: 'privacy', consentType: 'privacy_acknowledgement', subjectRef });
+      if (marketingOptIn) {
+        await recordAcceptance({ documentType: 'privacy', consentType: 'marketing', subjectRef });
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 600));
       // In production: POST /api/v1/auth/register, then verify phone/email.
       navigate(ROUTES.LOGIN, { replace: true });
     } catch {
@@ -58,33 +77,73 @@ export function RegisterPage() {
             {errors.submit && <p className="auth-error" role="alert">{errors.submit}</p>}
             <div className="field">
               <label className="field-label" htmlFor="displayName">Name or business name</label>
-              <input id="displayName" className="input" type="text" placeholder="e.g. Nsubuga Rentals" value={form.displayName} onChange={(e) => setForm((f) => ({ ...f, displayName: e.target.value }))} maxLength={80} autocomplete="name" />
+              <input id="displayName" className="input" type="text" placeholder="e.g. Nsubuga Rentals" value={form.displayName} onChange={(e) => setForm((f) => ({ ...f, displayName: e.target.value }))} maxLength={80} autoComplete="name" />
               {fieldError('displayName') && <p className="field-error">{errors.displayName}</p>}
               <p className="field-hint">This name will be shown on your listings and profile.</p>
             </div>
             <div className="field">
               <label className="field-label" htmlFor="phone">Phone number</label>
-              <input id="phone" className="input" type="tel" placeholder="+256772123456" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} autocomplete="tel" inputMode="numeric" />
+              <input id="phone" className="input" type="tel" placeholder="+256709998327" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} autoComplete="tel" inputMode="tel" />
               {fieldError('phone') && <p className="field-error">{errors.phone}</p>}
               <p className="field-hint">We will use this to verify your account and publish your contact on listings you choose.</p>
             </div>
             <div className="field">
               <label className="field-label" htmlFor="password">Password</label>
-              <input id="password" className="input" type="password" placeholder="At least 8 characters" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} autocomplete="new-password" />
+              <input id="password" className="input" type="password" placeholder="At least 8 characters" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} autoComplete="new-password" />
               {fieldError('password') && <p className="field-error">{errors.password}</p>}
             </div>
             <div className="field">
               <label className="field-label" htmlFor="confirmPassword">Confirm password</label>
-              <input id="confirmPassword" className="input" type="password" placeholder="Confirm your password" value={form.confirmPassword} onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))} autocomplete="new-password" />
+              <input id="confirmPassword" className="input" type="password" placeholder="Confirm your password" value={form.confirmPassword} onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))} autoComplete="new-password" />
               {fieldError('confirmPassword') && <p className="field-error">{errors.confirmPassword}</p>}
             </div>
-            <label className="field-checkbox">
-              <input type="checkbox" checked={false} onChange={() => {}} />
-              I understand that listings are reviewed before they become public and that I should not share someone else's property details.
-            </label>
+
+            <div className="legal-acceptance">
+              <label className="field-checkbox">
+                <input
+                  type="checkbox"
+                  checked={acceptTerms}
+                  onChange={(e) => { setAcceptTerms(e.target.checked); if (e.target.checked && errors.acceptTerms) setErrors((prev) => ({ ...prev, acceptTerms: '' })); }}
+                  aria-describedby="terms-error"
+                />
+                <span>
+                  I have read and accept the{' '}
+                  <a href={ROUTES.TERMS} target="_blank" rel="noopener noreferrer">Terms and Conditions</a>{' '}
+                  and I confirm that I am authorised to advertise any property I post.
+                </span>
+              </label>
+              {errors.acceptTerms && <p className="field-error" id="terms-error" role="alert">{errors.acceptTerms}</p>}
+
+              <label className="field-checkbox">
+                <input
+                  type="checkbox"
+                  checked={acknowledgePrivacy}
+                  onChange={(e) => { setAcknowledgePrivacy(e.target.checked); if (e.target.checked && errors.privacy) setErrors((prev) => ({ ...prev, privacy: '' })); }}
+                />
+                <span>
+                  I have read the{' '}
+                  <a href={ROUTES.PRIVACY} target="_blank" rel="noopener noreferrer">Privacy Policy</a>{' '}
+                  and understand how my personal data is used.
+                </span>
+              </label>
+              {errors.privacy && <p className="field-error" role="alert">{errors.privacy}</p>}
+
+              <label className="field-checkbox field-checkbox-optional">
+                <input type="checkbox" checked={marketingOptIn} onChange={(e) => setMarketingOptIn(e.target.checked)} />
+                <span>
+                  (Optional) Send me occasional emails about new rentals and EHR updates. I can
+                  unsubscribe at any time. This does not affect my account.
+                </span>
+              </label>
+            </div>
+
             <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
               {loading ? 'Creating account…' : 'Create account'}
             </button>
+            <p className="field-hint">
+              These legal documents are drafts pending legal review and company approval. Your
+              acceptance is recorded with the document version and timestamp.
+            </p>
           </form>
 
           <div className="auth-links">
@@ -106,7 +165,7 @@ export function RegisterPage() {
           padding-bottom: var(--space-16);
         }
         .auth-card {
-          max-width: 420px;
+          max-width: 460px;
           margin: 0 auto;
           padding: var(--space-6);
           box-shadow: var(--shadow);
@@ -160,17 +219,38 @@ export function RegisterPage() {
           color: var(--color-muted);
           margin-top: var(--space-2);
         }
+        .legal-acceptance {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-2);
+          padding: var(--space-3);
+          border: 1px solid var(--color-border);
+          border-radius: var(--radius);
+          background: var(--color-bg);
+        }
         .field-checkbox {
           display: flex;
           align-items: flex-start;
           gap: var(--space-2);
-          font-size: 0.78rem;
-          color: var(--color-muted);
+          font-size: 0.8rem;
+          line-height: 1.5;
+          color: var(--color-ink);
           cursor: pointer;
         }
         .field-checkbox input {
           accent-color: var(--color-primary);
           margin-top: 2px;
+          flex: 0 0 auto;
+        }
+        .field-checkbox a {
+          color: var(--color-primary-dark);
+          font-weight: 600;
+          text-decoration: underline;
+        }
+        .field-checkbox-optional {
+          color: var(--color-muted);
+          border-top: 1px dashed var(--color-border);
+          padding-top: var(--space-2);
         }
         .auth-links {
           display: flex;
@@ -185,10 +265,8 @@ export function RegisterPage() {
         .auth-link {
           color: var(--color-primary-dark);
           font-weight: 600;
-          transition: color 120ms ease;
         }
         .auth-link:hover {
-          color: var(--color-primary);
           text-decoration: underline;
         }
         .auth-sep {

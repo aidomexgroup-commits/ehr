@@ -1,4 +1,4 @@
-export function formatPrice(amount: number | string, unit = 'UGX per month'): string {
+export function formatPrice(amount: number | string): string {
   const num = typeof amount === 'string' ? Number(amount) : amount;
   if (!Number.isFinite(num) || num < 0) return '—';
   const formatted = new Intl.NumberFormat('en-UG', {
@@ -32,7 +32,7 @@ export function formatPriceShort(amount: number | string): string {
 }
 
 export function formatAsCurrency(amount: number | string): string {
-  return formatPrice(amount, 'UGX');
+  return formatPrice(amount);
 }
 
 export function formatDate(date: string | Date, opts?: Intl.DateTimeFormatOptions): string {

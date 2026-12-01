@@ -8,10 +8,9 @@ import { UGANDA_TOP_TOWNS } from '@/lib/locations';
 import { SAMPLE_FEATURED_LISTINGS } from '@/features/src/landing/HomePage';
 
 export function SavedPage() {
-  const [expanded, setExpanded] = useState<number | null>(null);
   const [saving, setSaving] = useState<Record<string, boolean>>({});
 
-  const savedListings = SAMPLE_FEATURED_LISTINGS.slice(0, 3).map((listing, i) => ({
+  const savedListings = SAMPLE_FEATURED_LISTINGS.slice(0, 3).map((listing) => ({
     ...listing,
     savedAt: '2 days ago',
   }));

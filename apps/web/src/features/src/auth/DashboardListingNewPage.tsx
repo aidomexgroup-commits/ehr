@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useState, useCallback } from 'react';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
@@ -86,7 +86,6 @@ const RENT_OPTIONS = [
 ];
 
 export function DashboardListingNewPage() {
-  const navigate = useNavigate();
 
   const [form, setForm] = useState({
     title: '',
@@ -115,7 +114,6 @@ export function DashboardListingNewPage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [formState, setFormState] = useState({ loading: false, dirty: false });
 
   const update = useCallback((key: keyof typeof form, value: unknown) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -149,22 +147,6 @@ export function DashboardListingNewPage() {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }, []);
 
-  const setImage = useCallback((i: number, src: string) => {
-    setForm((f) => {
-      const copy = [...f.images];
-      copy[i] = src;
-      return { ...f, images: copy };
-    });
-  }, []);
-
-  const setVideo = useCallback((i: number, src: string) => {
-    setForm((f) => {
-      const copy = [...f.videos];
-      copy[i] = src;
-      return { ...f, videos: copy };
-    });
-  }, []);
-
   const validate = useCallback((): boolean => {
     const next: Record<string, string> = {};
     if (!form.title.trim()) next.title = 'Add a title.';
@@ -187,7 +169,6 @@ export function DashboardListingNewPage() {
       if (submit) {
         setSubmitted(true);
         setSaved(false);
-        setFormState({ loading: false, dirty: false });
       } else {
         setSaved(true);
         setTimeout(() => setSaved(false), 2200);
@@ -198,8 +179,6 @@ export function DashboardListingNewPage() {
       setSaving(false);
     }
   }, [validate]);
-
-  const isSubmitBtn = (submit: boolean) => submit;
 
   if (submitted) {
     return (
@@ -563,7 +542,7 @@ export function DashboardListingNewPage() {
 
               {form.videos.length > 0 && (
                 <div className="video-preview" data-what="videos">
-                  {form.videos.map((src, i) => (
+                  {form.videos.map((_src, i) => (
                     <div key={i} className="media-thumb video-thumb" data-what="thumb">
                       <div className="video-thumb-inner" data-what="inner">
                         <Icon name="play" size={32} aria-hidden="true" />

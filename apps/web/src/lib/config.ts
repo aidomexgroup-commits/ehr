@@ -12,6 +12,14 @@ export const ROUTES = {
   SAFETY: '/safety',
   TERMS: '/terms',
   PRIVACY: '/privacy',
+  COOKIES: '/cookie-policy',
+  ADVERTISER_POLICY: '/advertiser-policy',
+  SEEKER_GUIDELINES: '/housing-seeker-guidelines',
+  ACCEPTABLE_USE: '/acceptable-use-policy',
+  COMPLAINTS: '/complaints-and-reports',
+  LEGAL_NOTICES: '/legal-notices',
+  MAP: '/map',
+  CATEGORIES: '/categories',
   CONTACT: '/contact',
   NOT_FOUND: '/not-found',
   VIDEOS: '/videos',
@@ -42,6 +50,9 @@ export const IS_DEVELOPMENT = !IS_PRODUCTION;
 export const API_BASE_URL = (import.meta.env as any).VITE_API_BASE_URL ?? '';
 export const TURNSTILE_SITE_KEY = (import.meta.env as any).VITE_TURNSTILE_SITE_KEY ?? '';
 
+export const COMPANY_NAME = 'Aidomex Group Ltd';
+export const PRODUCT_TAGLINE = 'A product of Aidomex Group Ltd.';
+
 export const APP_META = {
   title: APP_NAME,
   description: 'Find and rent affordable houses, rooms and apartments across Uganda. Browse properties, post listings and connect with landlords and agents — all in Ugandan shillings.',
@@ -54,19 +65,25 @@ export const ANNOUNCEMENT = {
 };
 
 export const NAV_LINKS = [
-  { href: ROUTES.EXPLORE, label: 'Explore' },
-  { href: ROUTES.SEARCH, label: 'Search' },
-  { href: ROUTES.VIDEOS, label: 'Videos' },
-  { href: ROUTES.HOUSING_REQUESTS, label: 'Requests' },
-  // { href: ROUTES.POST, label: 'Post' }, // Post button is rendered separately on mobile/desktop
+  { href: ROUTES.HOME, label: 'Home' },
+  { href: ROUTES.EXPLORE, label: 'Explore Rentals' },
+  { href: ROUTES.MAP, label: 'Map' },
+  { href: ROUTES.CATEGORIES, label: 'Categories' },
+  { href: ROUTES.ABOUT, label: 'About' },
+  { href: ROUTES.CONTACT, label: 'Contact' },
+  { href: ROUTES.POST_PROPERTY, label: 'Post Property' },
 ] as const;
 
+/** Primary footer navigation, kept deliberately short. */
 export const FOOTER_LINKS = [
   { href: ROUTES.ABOUT, label: 'About' },
-  { href: ROUTES.SAFETY, label: 'Safety guide' },
-  { href: ROUTES.TERMS, label: 'Terms' },
-  { href: ROUTES.PRIVACY, label: 'Privacy' },
   { href: ROUTES.CONTACT, label: 'Contact' },
+  { href: ROUTES.TERMS, label: 'Terms and Conditions' },
+  { href: ROUTES.PRIVACY, label: 'Privacy Policy' },
+  { href: ROUTES.COOKIES, label: 'Cookie Policy' },
+  { href: ROUTES.ADVERTISER_POLICY, label: 'Advertiser Policy' },
+  { href: ROUTES.SEEKER_GUIDELINES, label: 'Housing Seeker Guidelines' },
+  { href: ROUTES.COMPLAINTS, label: 'Complaints and Reports' },
 ] as const;
 
 export const BRAND_THEME = {

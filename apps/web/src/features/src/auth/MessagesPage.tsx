@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
-import { formatPrice } from '@/lib/format';
 import { UGANDA_TOP_TOWNS } from '@/lib/locations';
 
 const TOWN = UGANDA_TOP_TOWNS.find((t) => t.slug === 'kampala')?.name ?? 'Kampala';
@@ -37,7 +36,7 @@ const threads: Thread[] = [
   {
     id: 't-2',
     listing: { title: 'Single room in Kireka', slug: 'single-room-kireka', image: 'Golden-Hour Hillside Settlement.png', rentAmount: 350000, rentPeriod: 'month', town: TOWN },
-    participant: { displayName: 'Jinja Housing Ltd.', avatar: 'assets/Vibrant Urban Market Shops.png' },
+    participant: { displayName: 'Jinja Housing Ltd.', avatar: '/assets/Vibrant Urban Market Shops.png' },
     lastMessage: { role: 'you', text: 'Is the room furnished?' },
     createdAt: 'Sonntag',
     unread: 0,
@@ -46,7 +45,7 @@ const threads: Thread[] = [
   {
     id: 't-3',
     listing: { title: 'Two-bedroom house around Bwaise', slug: 'two-bedroom-bwaise', image: 'Colorful Self-Contained Urban Home-2.png', rentAmount: 1200000, rentPeriod: 'month', town: TOWN },
-    participant: { displayName: 'Mukasa Properties', avatar: 'assets/3ab373ea-94d8-4ab5-ac77-a74abfcecb58.png' },
+    participant: { displayName: 'Mukasa Properties', avatar: '/assets/3ab373ea-94d8-4ab5-ac77-a74abfcecb58.png' },
     lastMessage: { role: 'them', text: 'We can show it this afternoon if you want.' },
     createdAt: 'Samstag',
     unread: 1,

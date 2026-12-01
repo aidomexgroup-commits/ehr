@@ -248,7 +248,7 @@ export function PostRequestPage() {
                 <p className="price-quick-label">Quick budget range</p>
                 <div className="price-quick-chips">
                   {PRICE_RANGES.map((r) => (
-                    <button key={r.label} type="button" className={classNames('price-chip', r.min === form.budgetMin && r.max === null && 'active', r.min === form.budgetMin && r.max === form.budgetMax && 'active')} onClick={() => { update('budgetMin', r.min?.toString() ?? ''); update('budgetMax', r.max == null ? '' : String(r.max)); }}>
+                    <button key={r.label} type="button" className={classNames('price-chip', String(r.min ?? '') === form.budgetMin && String(r.max ?? '') === form.budgetMax && 'active')} onClick={() => { update('budgetMin', r.min?.toString() ?? ''); update('budgetMax', r.max == null ? '' : String(r.max)); }}>
                       {r.label}
                     </button>
                   ))}
@@ -259,7 +259,7 @@ export function PostRequestPage() {
                 <select id="minimumBedrooms" className="input select" value={form.minimumBedrooms} onChange={(e) => update('minimumBedrooms', e.target.value)}>
                   <option value="">No preference</option>
                   {BEDROOM_OPTIONS.filter((o) => o.value != null).map((o) => (
-                    <option key={String(o.value)} value={o.value}>{o.label}</option>
+                    <option key={String(o.value)} value={String(o.value)}>{o.label}</option>
                   ))}
                 </select>
                 <p className="field-hint">Optional. Helps matching suggest properties with the right number of rooms.</p>

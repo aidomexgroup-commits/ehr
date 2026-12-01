@@ -3,36 +3,26 @@ import { Link } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { LayoutShell } from './LayoutShell';
-import {
-  getFeaturedListings,
-  getPublishedListings,
-  getListing,
-  getLocations,
-  getCategories,
-  fallbackListings,
-  Listing,
-} from '@/lib/api';
-import {
-  UGANDA_TOP_TOWNS,
-  KAMPALA_NEIGHBOURHOODS,
-  DEFAULT_LOCATION_TREE,
-  locationLabel,
-} from '@/lib/locations';
-import { formatPrice, formatRent, classNames, whatsappUrl, mailtoUrl, truncate, priceColor } from '@/lib/format';
+import { getFeaturedListings, type Listing } from '@/lib/api';
+import { UGANDA_TOP_TOWNS, locationLabel } from '@/lib/locations';
+import { formatPrice, classNames, truncate, priceColor } from '@/lib/format';
 import { ROUTES } from '@/lib/config';
+import { useNavigate } from 'react-router-dom';
+import { CATEGORY_GROUPS } from '@/lib/categories';
+import { COMPANY, CONTACT } from '@/lib/company';
 
 // Curated sample data used until the Worker API is live. The approved logo and
 // supplied property photos are the primary visual content for the homepage.
 const SAMPLE_GALLERY = [
-  { src: 'assets/Golden-Hour Row Houses.png', alt: 'Rows of houses in warm golden-hour light' },
-  { src: 'assets/Golden-Hour Hillside Settlement.png', alt: 'Hillside homes across a Ugandan settlement' },
-  { src: 'assets/Colorful Self-Contained Urban Home-2.png', alt: 'Colourful self-contained home in an urban street' },
-  { src: 'assets/Vibrant Urban Market Shops.png', alt: 'Vibrant street market near town' },
-  { src: 'assets/a0e08bfe-7d70-403b-8109-cbf4a004da89.png', alt: 'Property photo used as homepage gallery piece' },
-  { src: 'assets/3ab373ea-94d8-4ab5-ac77-a74abfcecb58.png', alt: 'Property photo used as homepage gallery piece' },
+  { src: '/assets/Golden-Hour Row Houses.png', alt: 'Rows of houses in warm golden-hour light' },
+  { src: '/assets/Golden-Hour Hillside Settlement.png', alt: 'Hillside homes across a Ugandan settlement' },
+  { src: '/assets/Colorful Self-Contained Urban Home-2.png', alt: 'Colourful self-contained home in an urban street' },
+  { src: '/assets/Vibrant Urban Market Shops.png', alt: 'Vibrant street market near town' },
+  { src: '/assets/a0e08bfe-7d70-403b-8109-cbf4a004da89.png', alt: 'Property photo used as homepage gallery piece' },
+  { src: '/assets/3ab373ea-94d8-4ab5-ac77-a74abfcecb58.png', alt: 'Property photo used as homepage gallery piece' },
 ];
 
-const SAMPLE_FEATURED = [
+const SAMPLE_FEATURED: Listing[] = [
   {
     id: 'sample-rental-golden-hour-row-houses',
     slug: 'self-contained-room-near-town',
@@ -48,7 +38,7 @@ const SAMPLE_FEATURED = [
   },
   {
     id: 'sample-rental-golden-hour-hillside-settlement',
-    slug: 'single-room-in-kireka',
+    slug: 'single-room-kireka',
     title: 'Single room in Kireka',
     description: 'A single room in a quiet area near schools and a market. Good for a student or first jobholder.',
     image: 'Golden-Hour Hillside Settlement.png',
@@ -97,6 +87,7 @@ const PRICE_CHIPS = [
 export const SAMPLE_FEATURED_LISTINGS = SAMPLE_FEATURED;
 
 export function HomePage() {
+  const navigate = useNavigate();
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [featured, setFeatured] = useState<Listing[]>(SAMPLE_FEATURED);
   const [loading, setLoading] = useState(false);
@@ -108,12 +99,16 @@ export function HomePage() {
     getFeaturedListings()
       .then((listings) => {
         if (!cancelled) {
-          setFeatured(Array.isArray(listings) ? listings : SAMPLE_FEATURED);
+          const next = Array.isArray(listings) && listings.length > 0 ? listings : SAMPLE_FEATURED;
+          setFeatured(next);
           setLoading(false);
         }
       })
       .catch(() => {
-        if (!cancelled) setFeatured(SAMPLE_FEATURED);
+        if (!cancelled) {
+          setFeatured(SAMPLE_FEATURED);
+          setLoading(false);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -122,6 +117,18 @@ export function HomePage() {
   }, []);
 
   const gallery = loading ? [SAMPLE_GALLERY[0]] : SAMPLE_GALLERY;
+
+  function handleQuickSearch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const params = new URLSearchParams();
+    const keys = ['q', 'town', 'categoryId', 'bedrooms', 'minPrice', 'maxPrice'] as const;
+    keys.forEach((key) => {
+      const value = String(data.get(key) ?? '').trim();
+      if (value) params.set(key, value);
+    });
+    navigate(`${ROUTES.EXPLORE}${params.size ? `?${params.toString()}` : ''}`);
+  }
 
   return (
     <>
@@ -138,7 +145,7 @@ export function HomePage() {
             ))}
             <div className="hero-badge" data-what="badge">
               <Icon name="home" size={16} aria-hidden="true" />
-              <span>Erikot House Rentals</span>
+              <span>Erikot House Rentals · a product of Aidomex Group Ltd</span>
             </div>
             <button className="hero-arrows hero-arrow-left" data-what="arrow" onClick={() => setGalleryIndex((prev) => (prev > 0 ? prev - 1 : SAMPLE_GALLERY.length - 1))} aria-label="Previous photo">
               <Icon name="chevronLeft" size={18} aria-hidden="true" />
@@ -148,18 +155,66 @@ export function HomePage() {
             </button>
           </div>
           <div className="hero-content" data-what="content">
-            <h1 className="hero-title" data-what="title">Find an affordable home across Uganda</h1>
-            <p className="hero-sub" data-what="sub">Browse rooms, houses and apartments in Kampala and beyond. Pay in Ugandan shillings. Browse, save and contact landlords without an account.</p>
+            <h1 className="hero-title" data-what="title">Find a rental that suits you.</h1>
+            <p className="hero-sub" data-what="sub">Affordable rooms, homes and apartments across Uganda.</p>
             <div className="hero-cta" data-what="cta">
               <Link to={ROUTES.EXPLORE} className="btn btn-primary btn-lg" data-what="explore">
-                <Icon name="search" size={18} aria-hidden="true" /> Explore rentals
+                <Icon name="search" size={18} aria-hidden="true" /> Explore Rentals
               </Link>
               <Link to={ROUTES.POST_PROPERTY} className="btn btn-secondary btn-lg" data-what="post">
-                <Icon name="plus" size={18} aria-hidden="true" /> Post a property
+                <Icon name="plus" size={18} aria-hidden="true" /> Post a Property
               </Link>
             </div>
-            <p className="hero-browse" data-what="browse">Anonymous browsing is allowed. Sign in only when you are ready to post or manage a listing.</p>
           </div>
+        </section>
+
+        {/* Image-led category grid */}
+        <section className="home-categories" data-what="categories">
+          <div className="home-categories-header">
+            <div>
+              <h2 className="section-title">Browse by category</h2>
+              <p className="section-sub">Affordable rooms, homes, short stays and business premises.</p>
+            </div>
+            <Link to={ROUTES.CATEGORIES} className="btn btn-secondary btn-sm">
+              All categories <Icon name="chevronRight" size={14} aria-hidden="true" />
+            </Link>
+          </div>
+          {CATEGORY_GROUPS.map((group) => (
+            <div key={group.id} className="home-category-group">
+              <h3 className="home-category-group-title">{group.title}</h3>
+              <div className="home-category-grid">
+                {group.categories.slice(0, group.id === 'residential' ? 8 : 4).map((category) => (
+                  <Link
+                    key={category.slug}
+                    to={`${ROUTES.EXPLORE}?categoryId=${encodeURIComponent(category.slug)}`}
+                    className="home-category-card"
+                  >
+                    <img src={category.image} alt={category.imageAlt} loading="lazy" width={220} height={140} className="home-category-img" />
+                    <span className="home-category-label">{category.name}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* Short introduction */}
+        <section className="home-about" data-what="about">
+          <div className="home-about-copy">
+            <h2 className="section-title">A product of {COMPANY.name}</h2>
+            <p>
+              {COMPANY.product} makes rental housing easier to find across Uganda, with a focus on
+              affordable rooms and homes. Browse clear prices, search by location and contact
+              landlords and agents directly.
+            </p>
+            <div className="home-about-actions">
+              <Link to={ROUTES.ABOUT} className="btn btn-secondary btn-sm">About EHR</Link>
+              <a href={CONTACT.phoneTel} className="btn btn-ghost btn-sm">
+                <Icon name="phone" size={14} aria-hidden="true" /> {CONTACT.phoneDisplay}
+              </a>
+            </div>
+          </div>
+          <img src="/assets/Golden-Hour Hillside Settlement.png" alt="Homes across a Ugandan hillside" loading="lazy" width={420} height={260} className="home-about-img" />
         </section>
 
         {/* Trust strip */}
@@ -191,17 +246,17 @@ export function HomePage() {
           <h2 className="panel-title" data-what="title">Browse affordable rentals</h2>
           <p className="panel-sub" data-what="sub">Search by location, property type, rooms or rent range.</p>
 
-          <form className="search-form card" onSubmit={(e) => e.preventDefault()}>
+          <form className="search-form card" onSubmit={handleQuickSearch}>
             <div className="search-field" data-what="field">
               <label className="field-label" htmlFor="searchQuery">What are you looking for?</label>
               <div className="search-input-row" data-what="input-row">
-                <input id="searchQuery" className="input" type="text" placeholder="e.g. self-contained room in Kireka" data-what="input" />
+                <input id="searchQuery" name="q" className="input" type="text" placeholder="e.g. self-contained room in Kireka" data-what="input" />
                 <button type="submit" className="btn btn-primary" data-what="submit"><Icon name="search" size={16} aria-hidden="true" /></button>
               </div>
             </div>
             <div className="search-field" data-what="field">
               <label className="field-label" htmlFor="searchLocation">Location</label>
-              <select id="searchLocation" className="input select" defaultValue="" data-what="select">
+              <select id="searchLocation" name="town" className="input select" defaultValue="" data-what="select">
                 <option value="">All locations</option>
                 {UGANDA_TOP_TOWNS.map((town) => (
                   <option key={town.slug} value={town.slug}>{town.name}</option>
@@ -210,7 +265,7 @@ export function HomePage() {
             </div>
             <div className="search-field" data-what="field">
               <label className="field-label" htmlFor="searchCategory">Property type</label>
-              <select id="searchCategory" className="input select" defaultValue="" data-what="select">
+              <select id="searchCategory" name="categoryId" className="input select" defaultValue="" data-what="select">
                 <option value="">All property types</option>
                 <option value="self-contained">Self-contained</option>
                 <option value="single-room">Single room</option>
@@ -225,7 +280,7 @@ export function HomePage() {
             </div>
             <div className="search-field" data-what="field">
               <label className="field-label" htmlFor="searchRooms">Rooms</label>
-              <select id="searchRooms" className="input select" defaultValue="" data-what="select">
+              <select id="searchRooms" name="bedrooms" className="input select" defaultValue="" data-what="select">
                 <option value="">Any rooms</option>
                 <option value="1">1 room</option>
                 <option value="2">2 rooms</option>
@@ -236,11 +291,11 @@ export function HomePage() {
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <div className="search-field" data-what="field" style={{ flex: '1 1 220px' }}>
                 <label className="field-label" htmlFor="searchMinPrice">Min rent (UGX)</label>
-                <input id="searchMinPrice" className="input" type="number" min={0} placeholder="0" data-what="input" />
+                <input id="searchMinPrice" name="minPrice" className="input" type="number" min={0} placeholder="0" data-what="input" />
               </div>
               <div className="search-field" data-what="field" style={{ flex: '1 1 220px' }}>
                 <label className="field-label" htmlFor="searchMaxPrice">Max rent (UGX)</label>
-                <input id="searchMaxPrice" className="input" type="number" min={0} placeholder="No max" data-what="input" />
+                <input id="searchMaxPrice" name="maxPrice" className="input" type="number" min={0} placeholder="No max" data-what="input" />
               </div>
             </div>
             <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%' }} data-what="search-btn">
@@ -290,7 +345,7 @@ export function HomePage() {
               {featured.slice(0, 3).map((listing) => (
                 <Link key={listing.id} to={`/listing/${listing.slug}`} className="featured-card card" data-what={`listing-${listing.id}`}>
                   <div className="featured-media">
-                    <img src={`assets/${listing.image}`} alt={listing.title} loading="lazy" width={240} height={150} className="featured-media-img" />
+                    <img src={`/assets/${listing.image}`} alt={listing.title} loading="lazy" width={240} height={150} className="featured-media-img" />
                     <div className="featured-price" data-what="price" style={{ color: priceColor(listing.rentAmount) }}>
                       {formatPrice(listing.rentAmount)}/{listing.rentPeriod}
                     </div>
@@ -377,7 +432,7 @@ export function HomePage() {
       <style>{`\
         .home-page { padding-top: var(--space-5); padding-bottom: var(--space-14); }\
         .hero { position: relative; margin-bottom: var(--space-10); }\
-        .hero-media { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 1200/700; background: var(--color-bg); width: 100%; }\
+        .hero-media { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 1200/700; background: var(--color-bg); width: 100%; min-height: 280px; }\
         .hero-frame { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms ease; }\
         .hero-frame.active { opacity: 1; }\
         .hero-img { width: 100%; height: 100%; object-fit: cover; }\
@@ -416,6 +471,22 @@ export function HomePage() {
         .featured-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 6px; }\
         .section-title { font-size: 1.3rem; margin: 0; }\
         .section-sub { color: var(--color-muted); margin: 4px 0 0; font-size: 0.85rem; }\
+        .home-categories { margin-bottom: var(--space-10); }
+        .home-categories-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: var(--space-4); }
+        .home-category-group { margin-bottom: var(--space-4); }
+        .home-category-group-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--color-muted); margin-bottom: 8px; font-weight: 700; }
+        .home-category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        @media (min-width: 640px) { .home-category-grid { grid-template-columns: repeat(4, 1fr); } }
+        @media (min-width: 900px) { .home-category-grid { grid-template-columns: repeat(4, 1fr); } }
+        .home-category-card { position: relative; border-radius: 12px; overflow: hidden; display: block; aspect-ratio: 16/10; background: var(--color-bg); border: 1px solid var(--color-border); }
+        .home-category-img { width: 100%; height: 100%; object-fit: cover; transition: transform 250ms ease; }
+        .home-category-card:hover .home-category-img { transform: scale(1.04); }
+        .home-category-label { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px; font-size: 0.78rem; font-weight: 700; color: #fff; background: linear-gradient(0deg, rgba(0,0,0,0.72), rgba(0,0,0,0)); }
+        .home-about { display: grid; grid-template-columns: 1fr; gap: var(--space-4); align-items: center; background: #fff; border: 1px solid var(--color-border); border-radius: 14px; padding: var(--space-4); margin-bottom: var(--space-10); box-shadow: var(--shadow-sm); }
+        @media (min-width: 720px) { .home-about { grid-template-columns: 1.3fr 1fr; padding: var(--space-5); } }
+        .home-about-copy p { font-size: 0.88rem; color: var(--color-muted); line-height: 1.6; margin: 6px 0 12px; }
+        .home-about-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .home-about-img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; aspect-ratio: 16/10; }
         .featured-aside { font-size: 0.75rem; color: var(--color-muted); margin: 0 0 12px; }\
         .featured-link { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }\
         .featured-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }\
