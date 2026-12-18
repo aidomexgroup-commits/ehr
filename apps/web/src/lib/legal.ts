@@ -1,4 +1,4 @@
-// Legal documents for Erikot House Rentals (EHR), a product of Aidomex Group Ltd.
+// Legal documents for Erikot Properties , a product of Aidomex Group Ltd.
 //
 // IMPORTANT: everything below is a DRAFT pending review and approval by a
 // qualified Ugandan legal professional. The pages render a persistent draft
@@ -75,7 +75,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     effectiveDate: EFFECTIVE,
     lastUpdated: UPDATED,
     summary:
-      'The rules for using Erikot House Rentals, including accounts, listings, contact between users, and liability.',
+      'The rules for using Erikot Properties, including accounts, listings, contact between users, and liability.',
     status,
     requiresAcceptance: true,
     sections: [
@@ -84,13 +84,13 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         title: '1. Who we are',
         blocks: [
           p(
-            `${COMPANY.product} (EHR) is a product of ${COMPANY.name}, a company operating in Uganda. EHR is a property discovery and communication platform that helps people find and advertise rental accommodation across Uganda.`,
+            `${COMPANY.product}  is a product of ${COMPANY.name}, a company operating in Uganda. ERIKOT PROPERTIES is a property discovery and communication platform that helps people find and advertise rental accommodation across Uganda.`,
           ),
           p(
-            'These Terms and Conditions govern your access to and use of the EHR website, its features and any related services. By using EHR, or by creating an account, you agree to these Terms.',
+            'These Terms and Conditions govern your access to and use of the ERIKOT PROPERTIES website, its features and any related services. By using ERIKOT PROPERTIES, or by creating an account, you agree to these Terms.',
           ),
           p(
-            'EHR is not a landlord, property owner, estate agent, property manager, escrow provider, payment processor or rental guarantor. EHR does not own, inspect or guarantee any property advertised on the platform. Any rental agreement is made directly between the person advertising the property and the person renting it.',
+            'ERIKOT PROPERTIES is not a landlord, property owner, estate agent, property manager, escrow provider, payment processor or rental guarantor. ERIKOT PROPERTIES does not own, inspect or guarantee any property advertised on the platform. Any rental agreement is made directly between the person advertising the property and the person renting it.',
           ),
         ],
       },
@@ -104,7 +104,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
             'Provide accurate, current and complete information when registering and when posting content.',
             'Keep your account credentials secure and not share them with anyone else.',
             'Accept responsibility for all activity that occurs under your account.',
-            'Notify EHR promptly if you believe your account has been used without your authorisation.',
+            'Notify ERIKOT PROPERTIES promptly if you believe your account has been used without your authorisation.',
           ]),
           p('You may browse public listings without creating an account. An account is required to post properties, publish housing requests, save listings or communicate through the platform.'),
         ],
@@ -121,7 +121,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'listing-rules',
         title: '4. Property advertising rules',
         blocks: [
-          p('Anyone who advertises a property on EHR must:'),
+          p('Anyone who advertises a property on ERIKOT PROPERTIES must:'),
           list([
             'Own the property, or have documented authority from the owner or an authorised representative to advertise it.',
             'Describe the property accurately, including the category, rooms, facilities, condition and location.',
@@ -147,14 +147,14 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         title: '6. Housing seeker responsibilities',
         blocks: [
           p('Housing seekers are responsible for verifying a property and the identity and authority of the advertiser before making any payment. You should inspect the property, confirm ownership or authority, confirm the rent, deposit and any other charges in writing, and avoid transferring money to an unverified person.'),
-          p('EHR does not guarantee the conduct, solvency or representations of any advertiser, and does not guarantee that any advertised property is available, suitable or lawful.'),
+          p('ERIKOT PROPERTIES does not guarantee the conduct, solvency or representations of any advertiser, and does not guarantee that any advertised property is available, suitable or lawful.'),
         ],
       },
       {
         id: 'accuracy',
         title: '7. Accuracy of prices, photographs and property information',
         blocks: [
-          p('While EHR moderates listings, we cannot independently verify every statement made by every advertiser. Prices, photographs, facilities and availability are supplied by advertisers. Where EHR displays an availability status, it reflects the information available to us at that time and is not a guarantee.'),
+          p('While ERIKOT PROPERTIES moderates listings, we cannot independently verify every statement made by every advertiser. Prices, photographs, facilities and availability are supplied by advertisers. Where ERIKOT PROPERTIES displays an availability status, it reflects the information available to us at that time and is not a guarantee.'),
           p('If you believe a listing is inaccurate or misleading, you may report it using the report action on the listing or by contacting us.'),
         ],
       },
@@ -162,7 +162,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'payments',
         title: '8. Rental deposits and payment arrangements',
         blocks: [
-          p('EHR does not currently collect rent, deposits or agency fees on behalf of advertisers, and does not operate an escrow service. Any payment arrangement is made directly between the parties, at their own risk.'),
+          p('ERIKOT PROPERTIES does not currently collect rent, deposits or agency fees on behalf of advertisers, and does not operate an escrow service. Any payment arrangement is made directly between the parties, at their own risk.'),
           p('Where a listing states a deposit or additional charge, that information is provided by the advertiser. You are responsible for confirming the amount, purpose and refund conditions before paying.'),
         ],
       },
@@ -170,7 +170,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'communication',
         title: '9. Direct communication between parties',
         blocks: [
-          p('EHR provides contact tools such as telephone links, WhatsApp links and email links so that users can communicate directly. EHR does not monitor every conversation and is not a party to any agreement reached between users.'),
+          p('ERIKOT PROPERTIES provides contact tools such as telephone links, WhatsApp links and email links so that users can communicate directly. ERIKOT PROPERTIES does not monitor every conversation and is not a party to any agreement reached between users.'),
           p('Do not use these tools to send unlawful, threatening, fraudulent or unsolicited commercial content.'),
         ],
       },
@@ -178,7 +178,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'availability',
         title: '10. Platform availability and service limitations',
         blocks: [
-          p('We aim to keep EHR available, but the platform is provided on an "as available" basis. We may suspend, change or withdraw features, carry out maintenance, or restrict access where necessary. We do not guarantee uninterrupted or error-free operation.'),
+          p('We aim to keep ERIKOT PROPERTIES available, but the platform is provided on an "as available" basis. We may suspend, change or withdraw features, carry out maintenance, or restrict access where necessary. We do not guarantee uninterrupted or error-free operation.'),
           p('Map, geocoding and location features depend on third-party providers. Their availability, accuracy and coverage may change.'),
         ],
       },
@@ -202,9 +202,9 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'content-ownership',
         title: '12. Content ownership and platform licence',
         blocks: [
-          p('You retain ownership of the content you upload. By posting content on EHR, you grant EHR a non-exclusive, worldwide, royalty-free licence to host, store, reproduce, adapt (for example, to resize images), display and distribute that content for the purpose of operating and promoting the platform.'),
+          p('You retain ownership of the content you upload. By posting content on ERIKOT PROPERTIES, you grant ERIKOT PROPERTIES a non-exclusive, worldwide, royalty-free licence to host, store, reproduce, adapt (for example, to resize images), display and distribute that content for the purpose of operating and promoting the platform.'),
           p('You confirm that you have the rights necessary to grant this licence. This licence ends when you delete the content or your account, except where retention is required by law or where content has been shared with others.'),
-          p('The EHR name, logo, design and software are owned by Aidomex Group Ltd or its licensors and may not be used without permission.'),
+          p('The ERIKOT PROPERTIES name, logo, design and software are owned by Aidomex Group Ltd or its licensors and may not be used without permission.'),
         ],
       },
       {
@@ -220,16 +220,16 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         title: '14. Complaints and disputes',
         blocks: [
           p('If you have a complaint about the platform, a listing or another user, please contact us first so that we can try to resolve it. Our Complaints, Reports and Takedown Policy explains the process.'),
-          p('EHR is not responsible for resolving disputes between advertisers and housing seekers, but we may remove content that breaches our policies.'),
+          p('ERIKOT PROPERTIES is not responsible for resolving disputes between advertisers and housing seekers, but we may remove content that breaches our policies.'),
         ],
       },
       {
         id: 'liability',
         title: '15. Limitation of liability',
         blocks: [
-          p('To the maximum extent permitted by applicable Ugandan law, EHR and Aidomex Group Ltd are not liable for indirect, incidental, special, consequential or punitive loss, or for loss of profit, opportunity, data or goodwill, arising from your use of the platform or from dealings with another user.'),
+          p('To the maximum extent permitted by applicable Ugandan law, ERIKOT PROPERTIES and Aidomex Group Ltd are not liable for indirect, incidental, special, consequential or punitive loss, or for loss of profit, opportunity, data or goodwill, arising from your use of the platform or from dealings with another user.'),
           p('Nothing in these Terms excludes or limits liability that cannot lawfully be excluded or limited, including liability for fraud or for death or personal injury caused by negligence.'),
-          p('Subject to the preceding paragraph, our total liability arising out of or in connection with the platform is limited to the amount (if any) you paid to EHR for the relevant service in the twelve months before the claim.'),
+          p('Subject to the preceding paragraph, our total liability arising out of or in connection with the platform is limited to the amount (if any) you paid to ERIKOT PROPERTIES for the relevant service in the twelve months before the claim.'),
         ],
       },
       {
@@ -268,7 +268,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     effectiveDate: EFFECTIVE,
     lastUpdated: UPDATED,
     summary:
-      'What personal data EHR collects, why we collect it, how long we keep it, and the rights available to you under Ugandan data protection law.',
+      'What personal data ERIKOT PROPERTIES collects, why we collect it, how long we keep it, and the rights available to you under Ugandan data protection law.',
     status,
     requiresAcceptance: true,
     sections: [
@@ -299,7 +299,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'location',
         title: '3. Location and map data',
         blocks: [
-          p('Advertisers may place a pin on the map to indicate where a property is located. EHR stores the coordinates together with a public-location setting chosen by the advertiser:'),
+          p('Advertisers may place a pin on the map to indicate where a property is located. ERIKOT PROPERTIES stores the coordinates together with a public-location setting chosen by the advertiser:'),
           list([
             'Exact location: the property pin is shown to the public at the coordinates supplied.',
             'Approximate location: the public map shows an approximate neighbourhood-level position rather than the exact pin.',
@@ -388,7 +388,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'children',
         title: '10. Children',
         blocks: [
-          p('EHR is not intended for people under 18. We do not knowingly collect personal data from children. If you believe a child has provided personal data, please contact us so that we can remove it.'),
+          p('ERIKOT PROPERTIES is not intended for people under 18. We do not knowingly collect personal data from children. If you believe a child has provided personal data, please contact us so that we can remove it.'),
         ],
       },
       {
@@ -418,7 +418,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     effectiveDate: EFFECTIVE,
     lastUpdated: UPDATED,
     summary:
-      'How EHR uses cookies and similar technologies, and how you can manage them.',
+      'How ERIKOT PROPERTIES uses cookies and similar technologies, and how you can manage them.',
     status,
     requiresAcceptance: false,
     sections: [
@@ -426,19 +426,19 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'what-are-cookies',
         title: '1. What cookies are',
         blocks: [
-          p('Cookies are small text files stored on your device by a website. Similar technologies include local storage and session storage, which the EHR web application uses to remember preferences and, where applicable, session information.'),
+          p('Cookies are small text files stored on your device by a website. Similar technologies include local storage and session storage, which the ERIKOT PROPERTIES web application uses to remember preferences and, where applicable, session information.'),
         ],
       },
       {
         id: 'categories',
         title: '2. Cookies and storage we use',
         blocks: [
-          p('EHR currently uses the following categories:'),
+          p('ERIKOT PROPERTIES currently uses the following categories:'),
           list([
             'Essential: required to sign in, keep a session secure, remember your legal-acceptance choices, protect forms against abuse and balance traffic. These cannot be switched off without breaking the service.',
             'Functional: remember preferences such as your chosen list or map view, saved filters and recent location searches.',
-            'Analytics: EHR does not currently install analytics cookies or third-party analytics trackers. If analytics is introduced, this policy and the consent controls will be updated before it is enabled.',
-            'Advertising: EHR does not currently use advertising cookies or third-party advertising trackers. If advertising is introduced, this policy and consent controls will be updated before it is enabled.',
+            'Analytics: ERIKOT PROPERTIES does not currently install analytics cookies or third-party analytics trackers. If analytics is introduced, this policy and the consent controls will be updated before it is enabled.',
+            'Advertising: ERIKOT PROPERTIES does not currently use advertising cookies or third-party advertising trackers. If advertising is introduced, this policy and consent controls will be updated before it is enabled.',
           ]),
         ],
       },
@@ -455,7 +455,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         title: '4. Managing your preferences',
         blocks: [
           p('You can control or delete cookies through your browser settings. Blocking essential cookies may prevent you from signing in or posting a property. You can clear local storage for this site in your browser settings.'),
-          p('Where consent is required for a category of cookie, EHR will request it before setting that cookie and will provide a way to change your choice.'),
+          p('Where consent is required for a category of cookie, ERIKOT PROPERTIES will request it before setting that cookie and will provide a way to change your choice.'),
         ],
       },
       {
@@ -478,7 +478,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     effectiveDate: EFFECTIVE,
     lastUpdated: UPDATED,
     summary:
-      'What landlords, agents and property managers must do when advertising a property on EHR.',
+      'What landlords, agents and property managers must do when advertising a property on ERIKOT PROPERTIES.',
     status,
     requiresAcceptance: true,
     sections: [
@@ -554,14 +554,14 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'contact-details',
         title: '9. Contact details and communication',
         blocks: [
-          p('Provide contact details that you are authorised to publish and that actually reach you. Respond to genuine enquiries reasonably and do not use contact information obtained through EHR for unrelated marketing.'),
+          p('Provide contact details that you are authorised to publish and that actually reach you. Respond to genuine enquiries reasonably and do not use contact information obtained through ERIKOT PROPERTIES for unrelated marketing.'),
         ],
       },
       {
         id: 'verification',
         title: '10. Verification and moderation',
         blocks: [
-          p('EHR may request evidence of ownership, authority, identity or property details. Listings may be reviewed before publication. EHR does not guarantee that every listing is verified, and a listing\'s presence on the platform is not a representation that the property is available, lawful or suitable.'),
+          p('ERIKOT PROPERTIES may request evidence of ownership, authority, identity or property details. Listings may be reviewed before publication. ERIKOT PROPERTIES does not guarantee that every listing is verified, and a listing\'s presence on the platform is not a representation that the property is available, lawful or suitable.'),
         ],
       },
       {
@@ -584,7 +584,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     effectiveDate: EFFECTIVE,
     lastUpdated: UPDATED,
     summary:
-      'Practical safety guidance for anyone using EHR to find a rental home in Uganda.',
+      'Practical safety guidance for anyone using ERIKOT PROPERTIES to find a rental home in Uganda.',
     status,
     requiresAcceptance: false,
     sections: [
@@ -625,7 +625,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'payment-safety',
         title: '5. Avoid suspicious payment requests',
         blocks: [
-          p('Be cautious where someone asks for money urgently, requests payment to a personal mobile-money number without identification, refuses to meet, or pressures you not to inspect the property. EHR does not collect rent or deposits on behalf of advertisers and does not operate an escrow service.'),
+          p('Be cautious where someone asks for money urgently, requests payment to a personal mobile-money number without identification, refuses to meet, or pressures you not to inspect the property. ERIKOT PROPERTIES does not collect rent or deposits on behalf of advertisers and does not operate an escrow service.'),
         ],
       },
       {
@@ -644,9 +644,9 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       },
       {
         id: 'no-guarantee',
-        title: '8. EHR does not guarantee advertiser conduct',
+        title: '8. ERIKOT PROPERTIES does not guarantee advertiser conduct',
         blocks: [
-          p('EHR provides a discovery and communication platform. We do not guarantee the conduct or representations of any independent advertiser, and we are not a party to your rental agreement. Take the same care you would when responding to any property advertisement.'),
+          p('ERIKOT PROPERTIES provides a discovery and communication platform. We do not guarantee the conduct or representations of any independent advertiser, and we are not a party to your rental agreement. Take the same care you would when responding to any property advertisement.'),
         ],
       },
     ],
@@ -662,7 +662,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     effectiveDate: EFFECTIVE,
     lastUpdated: UPDATED,
     summary:
-      'The content and behaviour that are not allowed on Erikot House Rentals, and how we respond to reports.',
+      'The content and behaviour that are not allowed on Erikot Properties, and how we respond to reports.',
     status,
     requiresAcceptance: true,
     sections: [
@@ -712,7 +712,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'personal-information',
         title: '7. Misuse of personal information',
         blocks: [
-          p('Do not publish another person\'s phone number, home address, exact coordinates, identity documents or other private information without their authorisation. Do not use contact details obtained through EHR for unrelated purposes.'),
+          p('Do not publish another person\'s phone number, home address, exact coordinates, identity documents or other private information without their authorisation. Do not use contact details obtained through ERIKOT PROPERTIES for unrelated purposes.'),
         ],
       },
       {
@@ -836,7 +836,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     effectiveDate: EFFECTIVE,
     lastUpdated: UPDATED,
     summary:
-      'Ownership, company information and legal contact details for Erikot House Rentals.',
+      'Ownership, company information and legal contact details for Erikot Properties.',
     status,
     requiresAcceptance: false,
     sections: [
@@ -844,8 +844,8 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'ownership',
         title: '1. Ownership',
         blocks: [
-          p(`${COMPANY.product} (EHR) is a product of ${COMPANY.name}.`),
-          p(`${COMPANY.name} operates in ${COMPANY.country}. EHR is a property discovery and communication platform; it is not a landlord, estate agent, escrow provider or rental guarantor.`),
+          p(`${COMPANY.product}  is a product of ${COMPANY.name}.`),
+          p(`${COMPANY.name} operates in ${COMPANY.country}. ERIKOT PROPERTIES is a property discovery and communication platform; it is not a landlord, estate agent, escrow provider or rental guarantor.`),
         ],
       },
       {
@@ -875,7 +875,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: 'intellectual-property',
         title: '4. Intellectual property',
         blocks: [
-          p(`The EHR name, logo, website design and software are the property of ${COMPANY.name} or its licensors. Property photographs and listing content remain the property of the advertiser or the rights holder and are used under the licence described in the Terms and Conditions.`),
+          p(`The ERIKOT PROPERTIES name, logo, website design and software are the property of ${COMPANY.name} or its licensors. Property photographs and listing content remain the property of the advertiser or the rights holder and are used under the licence described in the Terms and Conditions.`),
         ],
       },
       {

@@ -117,7 +117,7 @@ export function ListingPage() {
       }]
     : [];
 
-  // Advertiser contact when supplied; otherwise the official EHR contacts.
+  // Advertiser contact when supplied; otherwise the official ERIKOT PROPERTIES contacts.
   const advertiserPhone = data.contact?.phone && data.contact.phone !== '+256772123456'
     ? data.contact.phone
     : null;
@@ -302,7 +302,7 @@ export function ListingPage() {
                 </div>
                 <p className="section-note">
                   Agency fees, service charges or other mandatory payments may apply. Confirm every
-                  charge with the advertiser before paying. EHR does not collect rent or deposits.
+                  charge with the advertiser before paying. ERIKOT PROPERTIES does not collect rent or deposits.
                 </p>
               </section>
 
@@ -346,7 +346,7 @@ export function ListingPage() {
                 <div className="contact-panel">
                   <p className="contact-intro">
                     Contact the advertiser directly. Your phone number is not shared unless you
-                    choose to share it. Messages sent through EHR include the property title and
+                    choose to share it. Messages sent through ERIKOT PROPERTIES include the property title and
                     reference so the advertiser knows which property you mean.
                   </p>
                   <div className="contact-actions">
@@ -370,7 +370,7 @@ export function ListingPage() {
                   </div>
                   <p className="contact-note">
                     <Icon name="shield" size={13} aria-hidden="true" />
-                    EHR is a discovery and communication platform, not the landlord. Listings are
+                    ERIKOT PROPERTIES is a discovery and communication platform, not the landlord. Listings are
                     moderated, but always inspect a property and confirm ownership before paying.
                   </p>
                 </div>

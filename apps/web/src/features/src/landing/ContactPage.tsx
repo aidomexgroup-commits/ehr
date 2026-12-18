@@ -24,9 +24,9 @@ export function ContactPage() {
       '',
       message.trim(),
     ].join('\n');
-    // Email links open the user's email application; EHR does not silently
+    // Email links open the user's email application; ERIKOT PROPERTIES does not silently
     // send mail from the browser.
-    window.location.href = mailLink(`EHR enquiry — ${topic}`, body);
+    window.location.href = mailLink(`ERIKOT PROPERTIES enquiry — ${topic}`, body);
     setSent(true);
   }
 
@@ -36,7 +36,7 @@ export function ContactPage() {
       <main className="contact-page container">
         <header className="contact-header">
           <p className="eyebrow">{COMPANY.product} · a product of {COMPANY.name}</p>
-          <h1>Contact EHR</h1>
+          <h1>Contact ERIKOT PROPERTIES</h1>
           <p className="contact-lead">
             Call, message on WhatsApp or email us about rentals, listings, reports or privacy. We
             usually respond during working hours.
@@ -52,7 +52,7 @@ export function ContactPage() {
           </a>
 
           <a
-            href={whatsAppLink(`Hello EHR, I would like to ask about rentals on ${COMPANY.product}.`)}
+            href={whatsAppLink(`Hello ERIKOT PROPERTIES, I would like to ask about rentals on ${COMPANY.product}.`)}
             className="contact-card"
             target="_blank"
             rel="noopener noreferrer"
@@ -60,7 +60,7 @@ export function ContactPage() {
             <span className="contact-card-icon"><Icon name="whatsapp" size={22} aria-hidden="true" /></span>
             <span className="contact-card-label">WhatsApp</span>
             <span className="contact-card-value">{CONTACT.phoneDisplay}</span>
-            <span className="contact-card-hint">Opens a WhatsApp conversation with EHR</span>
+            <span className="contact-card-hint">Opens a WhatsApp conversation with ERIKOT PROPERTIES</span>
           </a>
 
           <a href={CONTACT.emailHref} className="contact-card">

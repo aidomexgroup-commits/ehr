@@ -1,4 +1,4 @@
-// Lightweight fetch wrapper used by the EHR frontend.
+// Lightweight fetch wrapper used by the ERIKOT PROPERTIES frontend.
 // In production this targets a Cloudflare Workers API at VITE_API_BASE_URL.
 // While the Worker is not live, routes return curated sample data from the
 // frontend sample sets (see src/features/src/landing/HomePage and src/features/src/search/SearchPage).
@@ -96,8 +96,15 @@ export async function fetchApi<T>(
     if (!res.ok) {
       let message = res.statusText;
       try {
-        const body = (await res.json().catch(() => null)) as { message?: string; error?: string; detail?: string };
-        message = body?.message ?? body?.error ?? body?.detail ?? message;
+        const body = (await res.json().catch(() => null)) as {
+          message?: string;
+          detail?: string;
+          error?: string | { code?: string; message?: string };
+        } | null;
+        let nestedError: string | undefined;
+        if (body?.error && typeof body.error === 'object') nestedError = body.error.message;
+        else if (typeof body?.error === 'string') nestedError = body.error;
+        message = body?.message ?? nestedError ?? body?.detail ?? message;
       } catch {
         // ignore
       }
@@ -260,7 +267,7 @@ export const api = {
     }),
 
   /** Auth: register */
-  register: (body: { displayName: string; phone: string; password: string }) =>
+  register: (body: { displayName: string; phone: string; email: string; password: string; marketingOptIn?: boolean; accountType?: 'owner' | 'tenant' | 'guest' }) =>
     fetchApi<AuthResponse>('/api/v1/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -516,6 +523,10 @@ export interface ListResponse {
 
 export interface AuthResponse {
   token?: string;
+  userId?: string;
+  email?: string;
+  status?: string;
+  emailSent?: boolean;
   user?: {
     id: string;
     displayName: string;
@@ -605,6 +616,10 @@ export interface ListResponse {
 
 export interface AuthResponse {
   token?: string;
+  userId?: string;
+  email?: string;
+  status?: string;
+  emailSent?: boolean;
   user?: {
     id: string;
     displayName: string;
@@ -732,14 +747,14 @@ const FALLBACK_FEATURED: Listing[] = [
     slug: 'self-contained-room-near-town',
     title: 'Self-contained room near town',
     description: 'A well-located self-contained room with running water and electricity. Close to town centre and public transport. Clean compound with security.',
-    image: 'Golden-Hour Row Houses.png',
+    image: 'houses/featured-1.jpg',
     rentAmount: 450000,
     rentPeriod: 'month',
     town: 'Kampala',
     categoryId: 'self-contained',
     rating: 4.5,
     createdAt: '2024-08-12',
-    reference: 'EHR-SAMPLE-001',
+    reference: 'EP-SAMPLE-001',
     depositAmount: 180000,
     bedrooms: 1,
     bathrooms: 1,
@@ -757,14 +772,14 @@ const FALLBACK_FEATURED: Listing[] = [
     slug: 'single-room-kireka',
     title: 'Single room in Kireka',
     description: 'A single room in a quiet area near schools and a market. Good for a student or first jobholder.',
-    image: 'Golden-Hour Hillside Settlement.png',
+    image: 'houses/featured-2.jpg',
     rentAmount: 350000,
     rentPeriod: 'month',
     town: 'Kampala',
     categoryId: 'single-room',
     rating: 4.2,
     createdAt: '2024-08-10',
-    reference: 'EHR-SAMPLE-002',
+    reference: 'EP-SAMPLE-002',
     bedrooms: 1,
     availability: 'unknown',
     district: 'Wakiso',
@@ -779,14 +794,14 @@ const FALLBACK_FEATURED: Listing[] = [
     slug: 'two-bedroom-bwaise',
     title: 'Two-bedroom house near Bwaise',
     description: 'A two-bedroom house with a sitting room, store and compound. Close to a road with easy access.',
-    image: 'Colorful Self-Contained Urban Home-2.png',
+    image: 'houses/featured-3.jpg',
     rentAmount: 1200000,
     rentPeriod: 'month',
     town: 'Kampala',
     categoryId: 'two-bedroom',
     rating: 4.7,
     createdAt: '2024-08-05',
-    reference: 'EHR-SAMPLE-003',
+    reference: 'EP-SAMPLE-003',
     bedrooms: 2,
     bathrooms: 1,
     availability: 'unknown',
@@ -802,14 +817,14 @@ const FALLBACK_FEATURED: Listing[] = [
     slug: 'studio-mpererwe',
     title: 'Studio in Mpererwe',
     description: 'A modern studio with kitchenette and sitting area. Short walk to the main road.',
-    image: 'Golden-Hour Row Houses.png',
+    image: 'houses/featured-4.jpg',
     rentAmount: 700000,
     rentPeriod: 'month',
     town: 'Kampala',
     categoryId: 'studio',
     rating: 4.3,
     createdAt: '2024-08-01',
-    reference: 'EHR-SAMPLE-004',
+    reference: 'EP-SAMPLE-004',
     bedrooms: 0,
     bathrooms: 1,
     availability: 'unknown',
@@ -828,14 +843,14 @@ const FALLBACK_PUBLISHED: Listing[] = [
     slug: 'self-contained-room-near-town',
     title: 'Self-contained room near town',
     description: 'A well-located self-contained room with running water and electricity. Close to town centre and public transport. Clean compound with security.',
-    image: 'Golden-Hour Row Houses.png',
+    image: 'houses/featured-1.jpg',
     rentAmount: 450000,
     rentPeriod: 'month',
     town: 'Kampala',
     categoryId: 'self-contained',
     rating: 4.5,
     createdAt: '2024-08-12',
-    reference: 'EHR-SAMPLE-001',
+    reference: 'EP-SAMPLE-001',
     depositAmount: 180000,
     bedrooms: 1,
     bathrooms: 1,
@@ -853,14 +868,14 @@ const FALLBACK_PUBLISHED: Listing[] = [
     slug: 'single-room-kireka',
     title: 'Single room in Kireka',
     description: 'A single room in a quiet area near schools and a market. Good for a student or first jobholder.',
-    image: 'Golden-Hour Hillside Settlement.png',
+    image: 'houses/featured-2.jpg',
     rentAmount: 350000,
     rentPeriod: 'month',
     town: 'Kampala',
     categoryId: 'single-room',
     rating: 4.2,
     createdAt: '2024-08-10',
-    reference: 'EHR-SAMPLE-002',
+    reference: 'EP-SAMPLE-002',
     bedrooms: 1,
     availability: 'unknown',
     district: 'Wakiso',
@@ -875,14 +890,14 @@ const FALLBACK_PUBLISHED: Listing[] = [
     slug: 'two-bedroom-bwaise',
     title: 'Two-bedroom house near Bwaise',
     description: 'A two-bedroom house with a sitting room, store and compound. Close to a road with easy access.',
-    image: 'Colorful Self-Contained Urban Home-2.png',
+    image: 'houses/featured-3.jpg',
     rentAmount: 1200000,
     rentPeriod: 'month',
     town: 'Kampala',
     categoryId: 'two-bedroom',
     rating: 4.7,
     createdAt: '2024-08-05',
-    reference: 'EHR-SAMPLE-003',
+    reference: 'EP-SAMPLE-003',
     bedrooms: 2,
     bathrooms: 1,
     availability: 'unknown',
@@ -898,14 +913,14 @@ const FALLBACK_PUBLISHED: Listing[] = [
     slug: 'studio-mpererwe',
     title: 'Studio in Mpererwe',
     description: 'A modern studio with kitchenette and sitting area. Short walk to the main road.',
-    image: 'Golden-Hour Row Houses.png',
+    image: 'houses/featured-4.jpg',
     rentAmount: 700000,
     rentPeriod: 'month',
     town: 'Kampala',
     categoryId: 'studio',
     rating: 4.3,
     createdAt: '2024-08-01',
-    reference: 'EHR-SAMPLE-004',
+    reference: 'EP-SAMPLE-004',
     bedrooms: 0,
     bathrooms: 1,
     availability: 'unknown',

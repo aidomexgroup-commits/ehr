@@ -1,18 +1,15 @@
-// Erikot House Rentals API (Cloudflare Worker + D1).
+// ERIKOT PROPERTIES API (Cloudflare Worker + D1).
 //
-// Public endpoints only. All SQL uses bound parameters. Coordinates returned by
-// public endpoints are filtered according to each listing's public-location
-// privacy setting; hidden locations never expose coordinates.
+// Public listing endpoints plus the unified property management, tenant,
+// short-stay, billing and MarzPay payment routes in ./platform/router.
+// All SQL uses bound parameters. Coordinates returned by public endpoints are
+// filtered according to each listing's public-location privacy setting; hidden
+// locations never expose coordinates.
 
-export interface Env {
-  DB: D1Database;
-  PROPERTY_IMAGES: R2Bucket;
-  APP_ORIGIN: string;
-  SESSION_SECRET: string;
-  AUDIT_SIGNING_KEY: string;
-  MFA_ENCRYPTION_KEY: string;
-  TURNSTILE_SECRET: string;
-}
+import type { Env } from './types/env';
+import { handlePlatformRoute } from './platform/router';
+
+export type { Env };
 
 const UGANDA_BOUNDS = { south: -1.6, west: 29.4, north: 4.35, east: 35.2 };
 const MAX_PAGE_SIZE = 50;
@@ -53,6 +50,14 @@ export default {
         return await locations(env, request);
       }
 
+      if (path === '/api/v1/auth/register' && method === 'POST') {
+        return await registerUser(env, request);
+      }
+
+      if (path === '/api/v1/auth/verify-email' && method === 'GET') {
+        return await verifyEmail(env, url);
+      }
+
       if (path === '/api/v1/legal/acceptances' && method === 'POST') {
         return await recordAcceptance(env, request);
       }
@@ -60,6 +65,11 @@ export default {
       if (path === '/api/v1/legal/acceptances/withdraw' && method === 'POST') {
         return await withdrawAcceptance(env, request);
       }
+
+      // Unified ERIKOT PROPERTIES platform routes (auth, properties, tenants,
+      // leases, short-stay, billing, MarzPay, maintenance, admin).
+      const platformResponse = await handlePlatformRoute(request, env, url);
+      if (platformResponse) return platformResponse;
 
       const reportMatch = path.match(/^\/api\/v1\/published\/([^/]+)\/reports$/);
       if (reportMatch && method === 'POST') {
@@ -429,6 +439,304 @@ async function locations(env: Env, request: Request): Promise<Response> {
 }
 
 // ---------------------------------------------------------------------------
+// Account creation and email verification (Resend)
+// ---------------------------------------------------------------------------
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^\+?[0-9\s-]{9,15}$/;
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_ITERATIONS = 100_000;
+const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function randomToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return toBase64Url(bytes);
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function hashPassword(password: string): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits'],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: PASSWORD_ITERATIONS, hash: 'SHA-256' },
+    key,
+    256,
+  );
+  return `pbkdf2_sha256$${PASSWORD_ITERATIONS}$${toBase64Url(salt)}$${toBase64Url(new Uint8Array(bits))}`;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => {
+    switch (char) {
+      case '&': return '&amp;';
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '"': return '&quot;';
+      default: return '&#39;';
+    }
+  });
+}
+
+interface EmailResult {
+  ok: boolean;
+  error?: string;
+}
+
+async function sendVerificationEmail(
+  env: Env,
+  to: string,
+  displayName: string,
+  verifyUrl: string,
+): Promise<EmailResult> {
+  if (!env.RESEND_API_KEY) {
+    return { ok: false, error: 'RESEND_API_KEY is not configured' };
+  }
+
+  const from = env.EMAIL_FROM || 'Erikot Properties <noreply@erikot.site>';
+  const safeName = escapeHtml(displayName);
+  const safeUrl = escapeHtml(verifyUrl);
+
+  const text = [
+    `Hello ${displayName},`,
+    '',
+    'Welcome to Erikot Properties. Please verify your email address to activate your account:',
+    verifyUrl,
+    '',
+    'This link expires in 24 hours. If you did not create this account, you can ignore this email.',
+    '',
+    'Erikot Properties — a product of Aidomex Group Ltd',
+    'https://www.erikot.site',
+  ].join('\n');
+
+  const html = `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px;background:#f7f9f6;color:#1a2321;font-family:Arial,Helvetica,sans-serif;">
+    <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #dfe6e0;border-radius:14px;padding:28px;">
+      <h1 style="margin:0 0 16px;font-size:20px;color:#0b6e4f;">Welcome to Erikot Properties</h1>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.6;">Hello ${safeName},</p>
+      <p style="margin:0 0 20px;font-size:15px;line-height:1.6;">Please verify your email address to activate your account.</p>
+      <p style="margin:0 0 24px;">
+        <a href="${safeUrl}" style="display:inline-block;background:#0b6e4f;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold;">Verify email address</a>
+      </p>
+      <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#5c6b65;">Or copy this link into your browser:<br /><a href="${safeUrl}" style="color:#095a41;word-break:break-all;">${safeUrl}</a></p>
+      <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#5c6b65;">This link expires in 24 hours. If you did not create this account, you can ignore this email.</p>
+      <hr style="border:0;border-top:1px solid #dfe6e0;margin:20px 0;" />
+      <p style="margin:0;font-size:12px;color:#5c6b65;">Erikot Properties — a product of Aidomex Group Ltd<br /><a href="https://www.erikot.site" style="color:#095a41;">www.erikot.site</a></p>
+    </div>
+  </body>
+</html>`;
+
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject: 'Verify your Erikot Properties account',
+        text,
+        html,
+      }),
+    });
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      console.error('Resend email failed', response.status, detail.slice(0, 500));
+      return { ok: false, error: `Email service responded with ${response.status}` };
+    }
+  } catch (error) {
+    console.error('Resend request failed', error instanceof Error ? error.message : 'unknown error');
+    return { ok: false, error: 'Email service request failed' };
+  }
+
+  return { ok: true };
+}
+
+async function registerUser(env: Env, request: Request): Promise<Response> {
+  const body = await safeJson(request);
+  if (!body) return jsonError('INVALID_BODY', 'A JSON body is required.', 400, request, env);
+
+  const displayName = String(body.displayName ?? '').trim();
+  const email = String(body.email ?? '').trim().toLowerCase();
+  const phone = String(body.phone ?? '').trim();
+  const password = String(body.password ?? '');
+  const accountType = String(body.accountType ?? body.account_type ?? 'owner').toLowerCase();
+  if (!['owner', 'tenant', 'guest'].includes(accountType)) {
+    return jsonError('INVALID_ACCOUNT_TYPE', 'Account type must be owner, tenant or guest.', 400, request, env);
+  }
+
+  if (!displayName || displayName.length > 80) {
+    return jsonError('INVALID_NAME', 'Enter your name or business name (80 characters or fewer).', 400, request, env);
+  }
+  if (!EMAIL_PATTERN.test(email) || email.length > 254) {
+    return jsonError('INVALID_EMAIL', 'Enter a valid email address.', 400, request, env);
+  }
+  if (!PHONE_PATTERN.test(phone)) {
+    return jsonError('INVALID_PHONE', 'Enter a valid phone number.', 400, request, env);
+  }
+  if (password.length < PASSWORD_MIN_LENGTH || password.length > 128) {
+    return jsonError('INVALID_PASSWORD', 'Password must be at least 8 characters.', 400, request, env);
+  }
+
+  if (!env.RESEND_API_KEY) {
+    return jsonError(
+      'EMAIL_NOT_CONFIGURED',
+      'Account email is not configured yet. Please try again later.',
+      503,
+      request,
+      env,
+    );
+  }
+
+  const existing = await env.DB.prepare(
+    'SELECT id FROM users WHERE email = ? OR phone = ? LIMIT 1',
+  )
+    .bind(email, phone)
+    .first<{ id: string }>();
+  if (existing) {
+    return jsonError('ACCOUNT_EXISTS', 'An account with this email or phone number already exists.', 409, request, env);
+  }
+
+  const userId = crypto.randomUUID();
+  const tokenId = crypto.randomUUID();
+  const token = randomToken();
+  const tokenHash = await sha256Hex(token);
+  const now = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + VERIFICATION_TOKEN_TTL_MS).toISOString();
+  const passwordHash = await hashPassword(password);
+
+  const roleCode = accountType === 'owner' ? 'owner' : accountType === 'tenant' ? 'tenant' : 'guest';
+  const registrationStatements: D1PreparedStatement[] = [
+    env.DB.prepare(
+      `INSERT INTO users (id, email, phone, password_hash, role, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'advertiser', 'pending', ?, ?)`,
+    ).bind(userId, email, phone, passwordHash, now, now),
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO user_roles (user_id, role_id)
+       SELECT ?, id FROM roles WHERE code = ?`,
+    ).bind(userId, roleCode),
+    env.DB.prepare(
+      `INSERT INTO email_verification_tokens (id, user_id, token_hash, expires_at, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
+    ).bind(tokenId, userId, tokenHash, expiresAt, now),
+    env.DB.prepare(
+      `UPDATE legal_acceptances SET user_id = ?
+       WHERE user_id IS NULL AND subject_ref IN (?, ?)`,
+    ).bind(userId, phone, email),
+  ];
+  if (accountType === 'owner') {
+    registrationStatements.push(
+      env.DB.prepare(
+        `INSERT INTO advertiser_profiles (user_id, advertiser_type, display_name, public_phone, whatsapp_phone, created_at, updated_at)
+         VALUES (?, 'owner', ?, ?, ?, ?, ?)`,
+      ).bind(userId, displayName, phone, phone, now, now),
+      env.DB.prepare(
+        `INSERT OR IGNORE INTO owners (owner_id, owner_type, phone, payout_phone, created_at, updated_at)
+         VALUES (?, 'individual', ?, ?, ?, ?)`,
+      ).bind(userId, phone, phone, now, now),
+    );
+  } else if (accountType === 'tenant') {
+    const suffix = crypto.randomUUID().slice(0, 8).toUpperCase();
+    registrationStatements.push(
+      env.DB.prepare(
+        `INSERT INTO tenants (id, user_id, tenant_number, full_name, phone, email, status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'applicant', ?, ?)`,
+      ).bind(crypto.randomUUID(), userId, `TEN-${suffix}`, displayName, phone, email, now, now),
+    );
+  } else {
+    registrationStatements.push(
+      env.DB.prepare(
+        `INSERT INTO guests (id, user_id, full_name, email, phone, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(crypto.randomUUID(), userId, displayName, email, phone, now, now),
+    );
+  }
+  await env.DB.batch(registrationStatements);
+
+  const appOrigin = (env.APP_ORIGIN || 'https://www.erikot.site').replace(/\/+$/, '');
+  const verifyUrl = `${appOrigin}/api/v1/auth/verify-email?token=${encodeURIComponent(token)}`;
+  const emailResult = await sendVerificationEmail(env, email, displayName, verifyUrl);
+
+  if (!emailResult.ok) {
+    // Do not leave an account that cannot receive its verification email.
+    await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
+    console.error('Registration email could not be sent:', emailResult.error);
+    return jsonError(
+      'EMAIL_SEND_FAILED',
+      'We could not send the verification email. Please try again later.',
+      502,
+      request,
+      env,
+    );
+  }
+
+  return jsonOk(
+    {
+      userId,
+      email,
+      status: 'pending',
+      accountType,
+      emailSent: true,
+    },
+    request,
+    env,
+    201,
+  );
+}
+
+async function verifyEmail(env: Env, url: URL): Promise<Response> {
+  const appOrigin = (env.APP_ORIGIN || 'https://www.erikot.site').replace(/\/+$/, '');
+  const token = url.searchParams.get('token') ?? '';
+  const fail = () => Response.redirect(`${appOrigin}/login?verified=0`, 302);
+  if (!token || token.length > 200) return fail();
+
+  const tokenHash = await sha256Hex(token);
+  const now = new Date().toISOString();
+  const row = await env.DB.prepare(
+    `SELECT id, user_id FROM email_verification_tokens
+     WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?
+     LIMIT 1`,
+  )
+    .bind(tokenHash, now)
+    .first<{ id: string; user_id: string }>();
+
+  if (!row) return fail();
+
+  await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE users SET status = 'active', email_verified_at = ?, updated_at = ?
+       WHERE id = ? AND status = 'pending'`,
+    ).bind(now, now, row.user_id),
+    env.DB.prepare(
+      `UPDATE email_verification_tokens SET used_at = ? WHERE id = ?`,
+    ).bind(now, row.id),
+  ]);
+
+  return Response.redirect(`${appOrigin}/login?verified=1`, 302);
+}
+
+// ---------------------------------------------------------------------------
 // Legal acceptance
 // ---------------------------------------------------------------------------
 
@@ -592,8 +900,8 @@ function corsHeaders(request: Request, env: Env): Headers {
   const headers = new Headers();
   headers.set('Access-Control-Allow-Origin', allowed);
   headers.set('Vary', 'Origin');
-  headers.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  headers.set('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  headers.set('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,DELETE,OPTIONS');
+  headers.set('Access-Control-Allow-Headers', 'Content-Type, Accept, Authorization');
   headers.set('X-Content-Type-Options', 'nosniff');
   return headers;
 }

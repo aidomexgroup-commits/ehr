@@ -1,6 +1,6 @@
 # Maps, Location Privacy and Legal Documents
 
-This note records the implementation choices for the EHR map feature and the legal
+This note records the implementation choices for the ERIKOT PROPERTIES map feature and the legal
 acceptance workflow, including what still needs external configuration or approval.
 
 ## 1. Map technology
@@ -124,7 +124,7 @@ Only these details were treated as verified and published:
 
 - Company: **Aidomex Group Ltd**
 - Country: **Uganda**
-- Product: **Erikot House Rentals (EHR)**
+- Product: **Erikot Properties **
 - Email: **inquiries@erikot.site**
 - Telephone / WhatsApp: **0709 998 327**
 

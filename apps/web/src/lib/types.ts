@@ -1,8 +1,8 @@
-// Shared EHR type definitions. These mirror the API types in src/lib/api.ts
+// Shared ERIKOT PROPERTIES type definitions. These mirror the API types in src/lib/api.ts
 // so the frontend and the API surface stay consistent; in a later phase a
 // single source of truth (likely in packages/shared) would replace these.
 
-export interface EHRUser {
+export interface ErikotUser {
   id: string;
   displayName: string;
   phone: string;

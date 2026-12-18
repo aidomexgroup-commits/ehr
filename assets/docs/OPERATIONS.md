@@ -9,7 +9,7 @@
 6. Record decisions in moderation history.
 7. Follow up on urgent scam reports according to the support policy.
 
-Moderators should not claim legal ownership or title verification unless EHR has a defined, evidence-backed process.
+Moderators should not claim legal ownership or title verification unless ERIKOT PROPERTIES has a defined, evidence-backed process.
 
 ## 2. Listing lifecycle
 Suggested states:

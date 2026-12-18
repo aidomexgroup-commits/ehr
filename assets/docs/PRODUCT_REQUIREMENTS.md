@@ -1,10 +1,10 @@
 # Product requirements document
 
 ## 1. Overview
-Erikot House Rentals (EHR) is a Uganda-focused rental discovery marketplace. It connects renters with landlords, property owners and agents through searchable listings and direct contact.
+Erikot Properties  is a Uganda-focused rental discovery marketplace. It connects renters with landlords, property owners and agents through searchable listings and direct contact.
 
 ## 2. Problem and opportunity
-Renters often rely on scattered social posts, brokers and informal referrals. Listings may lack rent, location, photographs, availability or trustworthy contact details. EHR aims to make discovery clearer and reduce wasted visits and misleading listings.
+Renters often rely on scattered social posts, brokers and informal referrals. Listings may lack rent, location, photographs, availability or trustworthy contact details. ERIKOT PROPERTIES aims to make discovery clearer and reduce wasted visits and misleading listings.
 
 ## 3. Goals
 - Make rental discovery accessible across Uganda's cities and towns.

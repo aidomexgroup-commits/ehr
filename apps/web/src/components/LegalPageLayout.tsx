@@ -134,7 +134,7 @@ export function LegalPageLayout({ document }: { document: LegalDocument }) {
                 Telephone / WhatsApp: <a href={CONTACT.phoneTel}>{CONTACT.phoneDisplay}</a>
                 <br />
                 <a href={CONTACT.whatsappBase} target="_blank" rel="noopener noreferrer">
-                  Message EHR on WhatsApp
+                  Message ERIKOT PROPERTIES on WhatsApp
                 </a>
               </p>
             </section>

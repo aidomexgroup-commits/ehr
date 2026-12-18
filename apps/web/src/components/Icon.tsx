@@ -92,7 +92,7 @@ export function LogoMark({ size = 32, className, ...rest }: { size?: number | st
       width={size}
       height={size}
       viewBox="0 0 1536 1024"
-      aria-label="Erikot House Rentals"
+      aria-label="Erikot Properties"
       {...rest}
     >
       <path

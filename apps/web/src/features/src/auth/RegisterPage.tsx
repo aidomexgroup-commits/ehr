@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
+import { api } from '@/lib/api';
 import { recordAcceptance } from '@/lib/legalConsent';
 
 export function RegisterPage() {
@@ -11,10 +12,12 @@ export function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     displayName: '',
+    email: '',
     phone: '',
     password: '',
     confirmPassword: '',
   });
+  const [accountType, setAccountType] = useState<'owner' | 'tenant' | 'guest'>('owner');
 
   // Mandatory acceptance of the Terms and acknowledgement of the Privacy
   // Policy. Both start unchecked and are never bundled with marketing.
@@ -31,6 +34,8 @@ export function RegisterPage() {
     const next: Record<string, string> = {};
     if (!form.displayName.trim()) next.displayName = 'Enter your name or business name.';
     if (form.displayName.trim().length > 80) next.displayName = 'Name must be 80 characters or fewer.';
+    if (!form.email.trim()) next.email = 'Enter your email address.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) next.email = 'Enter a valid email address.';
     if (!form.phone.trim()) next.phone = 'Enter a phone number.';
     else if (!/^\+?[0-9\s-]{9,15}$/.test(form.phone.trim())) next.phone = 'Enter a valid phone number.';
     if (!form.password) next.password = 'Choose a password.';
@@ -43,17 +48,33 @@ export function RegisterPage() {
 
     setLoading(true);
     try {
-      // Record the acceptance before handing over to the authentication flow.
-      const subjectRef = form.phone.trim();
-      await recordAcceptance({ documentType: 'terms', consentType: 'account_terms', subjectRef });
-      await recordAcceptance({ documentType: 'privacy', consentType: 'privacy_acknowledgement', subjectRef });
-      if (marketingOptIn) {
-        await recordAcceptance({ documentType: 'privacy', consentType: 'marketing', subjectRef });
+      const email = form.email.trim().toLowerCase();
+      const phone = form.phone.trim();
+
+      // Create the account first. The Worker sends a verification email via
+      // Resend; legal acceptance is then linked to the new account.
+      const result = await api.register({
+        displayName: form.displayName.trim(),
+        email,
+        phone,
+        password: form.password,
+        marketingOptIn,
+        accountType,
+      });
+
+      if (!result.ok) {
+        setErrors((prev) => ({ ...prev, submit: result.error || 'Registration failed. Please try again.' }));
+        return;
       }
 
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      // In production: POST /api/v1/auth/register, then verify phone/email.
-      navigate(ROUTES.LOGIN, { replace: true });
+      const subjectRef = result.data.userId ?? email;
+      await recordAcceptance({ documentType: 'terms', consentType: 'account_terms', subjectRef, accountOrListingRef: result.data.userId ?? null });
+      await recordAcceptance({ documentType: 'privacy', consentType: 'privacy_acknowledgement', subjectRef, accountOrListingRef: result.data.userId ?? null });
+      if (marketingOptIn) {
+        await recordAcceptance({ documentType: 'privacy', consentType: 'marketing', subjectRef, accountOrListingRef: result.data.userId ?? null });
+      }
+
+      navigate(`${ROUTES.LOGIN}?registered=1`, { replace: true });
     } catch {
       setErrors((prev) => ({ ...prev, submit: 'Registration failed. Please try again.' }));
     } finally {
@@ -68,18 +89,33 @@ export function RegisterPage() {
         <div className="auth-card card">
           <div className="auth-brand">
             <Icon name="home" size={32} aria-hidden="true" />
-            <p className="auth-brand-name">Erikot House Rentals</p>
+            <p className="auth-brand-name">Erikot Properties</p>
           </div>
           <h1 className="auth-title">Create an account</h1>
-          <p className="auth-sub">Register as a landlord, agent or property owner to post and manage rentals.</p>
+          <p className="auth-sub">Create a tenant, owner or guest account for ERIKOT PROPERTIES.</p>
 
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
             {errors.submit && <p className="auth-error" role="alert">{errors.submit}</p>}
+            <div className="field">
+              <label className="field-label" htmlFor="accountType">I am registering as</label>
+              <select id="accountType" className="input" value={accountType} onChange={(e) => setAccountType(e.target.value as 'owner' | 'tenant' | 'guest')}>
+                <option value="owner">Property owner / landlord</option>
+                <option value="tenant">Tenant / long-term renter</option>
+                <option value="guest">Short-stay guest</option>
+              </select>
+              <p className="field-hint">Registration and property browsing are free.</p>
+            </div>
             <div className="field">
               <label className="field-label" htmlFor="displayName">Name or business name</label>
               <input id="displayName" className="input" type="text" placeholder="e.g. Nsubuga Rentals" value={form.displayName} onChange={(e) => setForm((f) => ({ ...f, displayName: e.target.value }))} maxLength={80} autoComplete="name" />
               {fieldError('displayName') && <p className="field-error">{errors.displayName}</p>}
               <p className="field-hint">This name will be shown on your listings and profile.</p>
+            </div>
+            <div className="field">
+              <label className="field-label" htmlFor="email">Email address</label>
+              <input id="email" className="input" type="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} autoComplete="email" inputMode="email" />
+              {fieldError('email') && <p className="field-error">{errors.email}</p>}
+              <p className="field-hint">We will send a verification link to this address.</p>
             </div>
             <div className="field">
               <label className="field-label" htmlFor="phone">Phone number</label>
@@ -131,7 +167,7 @@ export function RegisterPage() {
               <label className="field-checkbox field-checkbox-optional">
                 <input type="checkbox" checked={marketingOptIn} onChange={(e) => setMarketingOptIn(e.target.checked)} />
                 <span>
-                  (Optional) Send me occasional emails about new rentals and EHR updates. I can
+                  (Optional) Send me occasional emails about new rentals and ERIKOT PROPERTIES updates. I can
                   unsubscribe at any time. This does not affect my account.
                 </span>
               </label>

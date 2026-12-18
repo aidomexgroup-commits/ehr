@@ -32,7 +32,7 @@ VALUES
 -- Discovery feed configuration
 -- ---------------------------------------------------------------------------
 
-INSERT OR IGNORE INTO discovery_feed_config (id, source_id, label, channel, limit, sort_order, is_active)
+INSERT OR IGNORE INTO discovery_feed_config (id, source_id, label, channel, "limit", sort_order, is_active)
 VALUES
   ('feed-001', 'source-001', 'Erikot House Rentals — New Rental Discoveries', 'discovery_feed', 50, 'identified_at DESC', 1);
 

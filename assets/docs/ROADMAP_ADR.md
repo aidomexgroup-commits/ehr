@@ -64,14 +64,14 @@ Do not let later-phase features delay a reliable rental search and listing lifec
 **Consequence:** Define upload authorization, public delivery, image processing and cleanup.
 
 ### ADR-005: Rental-only marketplace
-**Decision:** EHR supports rental accommodation only.  
+**Decision:** ERIKOT PROPERTIES supports rental accommodation only.  
 **Reason:** Keep the product focused and understandable.  
 **Consequence:** No property sales or purchase workflows.
 
 ### ADR-006: Direct contact before payments
 **Decision:** Initial renter contact is by phone or WhatsApp; no complex rent payment or deposit collection in the MVP.  
 **Reason:** Reduce payment, reconciliation and dispute complexity during validation.  
-**Consequence:** EHR is a discovery/contact platform initially, not a rent escrow or payment processor.
+**Consequence:** ERIKOT PROPERTIES is a discovery/contact platform initially, not a rent escrow or payment processor.
 
 ### ADR-007: Anonymous renter browsing
 **Decision:** Public search and listing detail do not require tenant registration.  

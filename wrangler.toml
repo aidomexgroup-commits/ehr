@@ -1,4 +1,4 @@
-# Cloudflare Worker configuration for Erikot House Rentals (EHR).
+# Cloudflare Worker configuration for Erikot Properties.
 #
 # A single Worker serves both the built React frontend (apps/web/dist) and the
 # /api/v1/* JSON API, so https://erikot.site is one deployable artefact.
@@ -17,6 +17,7 @@ run_worker_first = ["/api/*"]
 
 [vars]
 APP_ORIGIN = "https://erikot.site"
+EMAIL_FROM = "Erikot Properties <noreply@erikot.site>"
 
 # Bindings must be arrays of tables. Writing them as objects (for example a
 # `[d1_databases.staging]` sub-table) makes wrangler reject the entire
@@ -33,7 +34,10 @@ bucket_name = "erikot-images"
 
 # Worker secrets (set with `npx wrangler secret put <NAME> --env production`,
 # never committed): SESSION_SECRET, AUDIT_SIGNING_KEY, MFA_ENCRYPTION_KEY,
-# TURNSTILE_SECRET.
+# TURNSTILE_SECRET, RESEND_API_KEY, MARZPAY_API_KEY, MARZPAY_API_SECRET,
+# MARZPAY_WEBHOOK_SECRET. Optional MarzPay vars: MARZPAY_CALLBACK_URL,
+# MARZPAY_BASE_URL, MARZPAY_COUNTRY, MARZPAY_CURRENCY. Never set
+# MARZPAY_TEST_MODE in production.
 
 [env.staging]
 name = "erikot-api-staging"
@@ -69,7 +73,18 @@ not_found_handling = "single-page-application"
 run_worker_first = ["/api/*"]
 
 [env.production.vars]
-APP_ORIGIN = "https://erikot.site"
+APP_ORIGIN = "https://www.erikot.site"
+EMAIL_FROM = "Erikot Properties <noreply@erikot.site>"
+
+# Route the apex and www hostnames to this Worker. Both apex and www DNS
+# records already exist in the erikot.site Cloudflare zone and are proxied.
+[[env.production.routes]]
+pattern = "erikot.site/*"
+zone_name = "erikot.site"
+
+[[env.production.routes]]
+pattern = "www.erikot.site/*"
+zone_name = "erikot.site"
 
 [[env.production.d1_databases]]
 binding = "DB"

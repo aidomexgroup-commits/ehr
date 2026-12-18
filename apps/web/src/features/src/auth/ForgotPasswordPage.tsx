@@ -60,7 +60,7 @@ export function ForgotPasswordPage() {
         <div className="auth-card card">
           <div className="auth-brand">
             <Icon name="home" size={28} aria-hidden="true" />
-            <p className="auth-brand-name">Erikot House Rentals</p>
+            <p className="auth-brand-name">Erikot Properties</p>
           </div>
           <h1 className="auth-title">Reset your password</h1>
           <p className="auth-sub">Enter the phone or email you used when registering. We will send a reset link if we can find it.</p>

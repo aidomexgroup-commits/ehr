@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS discovery_feed_config (
   source_id TEXT NOT NULL REFERENCES discovery_sources(id) ON DELETE CASCADE,
   label TEXT NOT NULL,
   channel TEXT NOT NULL DEFAULT 'discovery_feed',
-  limit INTEGER NOT NULL DEFAULT 50,
+  "limit" INTEGER NOT NULL DEFAULT 50,
   sort_order TEXT NOT NULL DEFAULT 'identified_at DESC',
   is_active INTEGER NOT NULL DEFAULT 0
     CHECK (is_active IN (0, 1)),

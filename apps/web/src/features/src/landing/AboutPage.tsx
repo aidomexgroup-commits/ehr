@@ -34,9 +34,9 @@ export function AboutPage() {
         <header className="about-hero">
           <div className="about-hero-copy">
             <p className="eyebrow">{COMPANY.product} · a product of {COMPANY.name}</p>
-            <h1 className="about-title">About Erikot House Rentals</h1>
+            <h1 className="about-title">About Erikot Properties</h1>
             <p className="about-lead">
-              {COMPANY.product} (EHR) is a product of {COMPANY.name}, created to make finding and
+              {COMPANY.product}  is a product of {COMPANY.name}, created to make finding and
               advertising rental properties across Uganda simpler, faster and more convenient.
             </p>
           </div>
@@ -55,7 +55,7 @@ export function AboutPage() {
           <p>
             We focus on making affordable rental housing easier to discover, especially for people
             searching for low-budget rooms and homes. From single rooms and self-contained units to
-            family houses, apartments, guest houses and commercial spaces, EHR brings rental
+            family houses, apartments, guest houses and commercial spaces, ERIKOT PROPERTIES brings rental
             opportunities together in one convenient platform.
           </p>
           <p>
@@ -78,7 +78,7 @@ export function AboutPage() {
         </section>
 
         <section className="about-section">
-          <h2>Who EHR is for</h2>
+          <h2>Who ERIKOT PROPERTIES is for</h2>
           <ul className="simple-list">
             {AUDIENCE_POINTS.map((point) => (
               <li key={point}>{point}</li>
@@ -91,7 +91,7 @@ export function AboutPage() {
           <div>
             <h2>Ownership</h2>
             <p>
-              {COMPANY.product} is a product of {COMPANY.name}. EHR is a property discovery and
+              {COMPANY.product} is a product of {COMPANY.name}. ERIKOT PROPERTIES is a property discovery and
               communication platform: we do not own, manage or guarantee the properties advertised,
               and we do not claim that every property is verified, available or guaranteed.
             </p>

@@ -5,8 +5,8 @@
 // MISSING_COMPANY_DETAILS so the company administrator can supply them before
 // the legal pages are approved for production.
 
-export const PRODUCT_NAME = 'Erikot House Rentals';
-export const PRODUCT_SHORT_NAME = 'EHR';
+export const PRODUCT_NAME = 'Erikot Properties';
+export const PRODUCT_SHORT_NAME = 'ERIKOT PROPERTIES';
 
 export const COMPANY = {
   name: 'Aidomex Group Ltd',
@@ -18,7 +18,7 @@ export const COMPANY = {
     'Making it easier and more convenient for people in Uganda to find affordable rental accommodation.',
 } as const;
 
-// Official EHR contact details. These replace every previous placeholder.
+// Official ERIKOT PROPERTIES contact details. These replace every previous placeholder.
 export const CONTACT = {
   phoneDisplay: '0709 998 327',
   phoneTel: 'tel:+256709998327',

@@ -18,7 +18,7 @@ export function LayoutShell({ children }: { children?: ReactNode }) {
             <Link to={ROUTES.HOME} className="footer-logo">
               <img
                 src="/favicon.png"
-                alt="Erikot House Rentals logo"
+                alt="Erikot Properties logo"
                 width={44}
                 height={44}
                 loading="lazy"
@@ -35,7 +35,7 @@ export function LayoutShell({ children }: { children?: ReactNode }) {
                 <Icon name="phone" size={14} aria-hidden="true" /> {CONTACT.phoneDisplay}
               </a>
               <a
-                href={whatsAppLink('Hello EHR, I would like to ask about a rental.')}
+                href={whatsAppLink('Hello ERIKOT PROPERTIES, I would like to ask about a rental.')}
                 className="footer-link"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -62,7 +62,7 @@ export function LayoutShell({ children }: { children?: ReactNode }) {
           <div className="footer-links-group">
             <h3 className="footer-group-title">Company</h3>
             <ul className="footer-links-list">
-              <li><Link to={ROUTES.ABOUT} className="footer-link">About EHR</Link></li>
+              <li><Link to={ROUTES.ABOUT} className="footer-link">About ERIKOT PROPERTIES</Link></li>
               <li><Link to={ROUTES.CONTACT} className="footer-link">Contact</Link></li>
               <li><Link to={ROUTES.COMPLAINTS} className="footer-link">Complaints and Reports</Link></li>
               <li><Link to={ROUTES.LEGAL_NOTICES} className="footer-link">Legal Notices</Link></li>

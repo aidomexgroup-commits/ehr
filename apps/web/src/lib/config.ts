@@ -1,4 +1,4 @@
-export const APP_NAME = 'Erikot House Rentals';
+export const APP_NAME = 'Erikot Properties';
 
 export const ROUTES = {
   HOME: '/',
@@ -31,6 +31,8 @@ export const ROUTES = {
   PROFILE: '/profile',
   SAVED: '/saved',
   MESSAGES: '/messages',
+  PORTAL: '/portal',
+  MARKETPLACE: '/discover',
   DASHBOARD: '/dashboard',
   DASHBOARD_LISTINGS: '/dashboard/listings',
   DASHBOARD_LISTING_NEW: '/dashboard/listings/new',
@@ -71,6 +73,7 @@ export const NAV_LINKS = [
   { href: ROUTES.CATEGORIES, label: 'Categories' },
   { href: ROUTES.ABOUT, label: 'About' },
   { href: ROUTES.CONTACT, label: 'Contact' },
+  { href: ROUTES.PORTAL, label: 'Portal' },
   { href: ROUTES.POST_PROPERTY, label: 'Post Property' },
 ] as const;
 

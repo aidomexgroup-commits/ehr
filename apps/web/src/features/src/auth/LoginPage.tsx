@@ -1,11 +1,15 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { NavBar } from '@/components/NavBar';
 import { ROUTES } from '@/lib/config';
+import { platformApi, setToken } from '@/lib/platformApi';
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const registered = searchParams.get('registered') === '1';
+  const verified = searchParams.get('verified');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({ phone: '', password: '' });
@@ -23,9 +27,13 @@ export function LoginPage() {
     if (Object.keys(next).length > 0) return;
     setLoading(true);
     try {
-      await new Promise((r) => setTimeout(r, 700));
-      // In production this calls POST /api/v1/auth/login and sets a secure session cookie.
-      navigate(ROUTES.DASHBOARD, { replace: true });
+      const result = await platformApi.login(form.phone.trim(), form.password);
+      if (!result.ok) {
+        setErrors((prev) => ({ ...prev, submit: result.error || 'Sign in failed. Please check your details and try again.' }));
+        return;
+      }
+      setToken(result.data.token);
+      navigate(ROUTES.PORTAL, { replace: true });
     } catch {
       setErrors((prev) => ({ ...prev, submit: 'Sign in failed. Please check your details and try again.' }));
     } finally {
@@ -40,12 +48,23 @@ export function LoginPage() {
         <div className="auth-card card">
           <div className="auth-brand">
             <Icon name="home" size={32} aria-hidden="true" />
-            <p className="auth-brand-name">Erikot House Rentals</p>
+            <p className="auth-brand-name">Erikot Properties</p>
           </div>
           <h1 className="auth-title">Sign in</h1>
           <p className="auth-sub">Use your phone or email and password to continue.</p>
 
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            {registered && (
+              <p className="auth-notice" role="status">
+                Account created. Check your email for the verification link before signing in.
+              </p>
+            )}
+            {verified === '1' && (
+              <p className="auth-notice" role="status">Your email address is verified. You can sign in now.</p>
+            )}
+            {verified === '0' && (
+              <p className="auth-error" role="alert">That verification link is invalid or has expired. Request a new account or contact support.</p>
+            )}
             {errors.submit && <p className="auth-error" role="alert">{errors.submit}</p>}
             <div className="field">
               <label className="field-label" htmlFor="phone">Phone or email</label>
@@ -120,6 +139,15 @@ export function LoginPage() {
           padding: var(--space-3);
           border-radius: var(--radius);
           font-size: 0.875rem;
+          text-align: center;
+        }
+        .auth-notice {
+          background: #e8f4ef;
+          color: var(--color-primary-dark);
+          padding: var(--space-3);
+          border-radius: var(--radius);
+          font-size: 0.875rem;
+          line-height: 1.5;
           text-align: center;
         }
         .field {

@@ -1,6 +1,6 @@
-# Erikot House Rentals (EHR)
+# Erikot Properties 
 
-Erikot House Rentals is a product of **Aidomex Group Ltd**. EHR is a Uganda-focused
+Erikot Properties is a product of **Aidomex Group Ltd**. ERIKOT PROPERTIES is a Uganda-focused
 rental marketplace that prioritises affordable housing: rooms, bedsitters, self-contained
 units, family homes, short stays and commercial premises.
 

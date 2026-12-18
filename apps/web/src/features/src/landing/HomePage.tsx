@@ -13,13 +13,20 @@ import { COMPANY, CONTACT } from '@/lib/company';
 
 // Curated sample data used until the Worker API is live. The approved logo and
 // supplied property photos are the primary visual content for the homepage.
+// Free stock photos (Unsplash and Pexels) downloaded to /assets/houses/.
 const SAMPLE_GALLERY = [
-  { src: '/assets/Golden-Hour Row Houses.png', alt: 'Rows of houses in warm golden-hour light' },
-  { src: '/assets/Golden-Hour Hillside Settlement.png', alt: 'Hillside homes across a Ugandan settlement' },
-  { src: '/assets/Colorful Self-Contained Urban Home-2.png', alt: 'Colourful self-contained home in an urban street' },
-  { src: '/assets/Vibrant Urban Market Shops.png', alt: 'Vibrant street market near town' },
-  { src: '/assets/a0e08bfe-7d70-403b-8109-cbf4a004da89.png', alt: 'Property photo used as homepage gallery piece' },
-  { src: '/assets/3ab373ea-94d8-4ab5-ac77-a74abfcecb58.png', alt: 'Property photo used as homepage gallery piece' },
+  { src: '/assets/houses/hero-1.jpg', alt: 'House with warm lights at dusk' },
+  { src: '/assets/houses/hero-2.jpg', alt: 'Detached house at sunset' },
+  { src: '/assets/houses/hero-3.jpg', alt: 'Family house with a driveway' },
+  { src: '/assets/houses/hero-4.jpg', alt: 'House on a quiet street' },
+  { src: '/assets/houses/hero-5.jpg', alt: 'Modern home with a garden' },
+  { src: '/assets/houses/hero-6.jpg', alt: 'Rental home near trees' },
+];
+
+const SAMPLE_SHOWCASE = [
+  { src: '/assets/houses/showcase-1.jpg', alt: 'House exterior with a green lawn' },
+  { src: '/assets/houses/showcase-2.jpg', alt: 'Family home with a garage' },
+  { src: '/assets/houses/showcase-3.jpg', alt: 'Home with a large garden' },
 ];
 
 const SAMPLE_FEATURED: Listing[] = [
@@ -28,7 +35,7 @@ const SAMPLE_FEATURED: Listing[] = [
     slug: 'self-contained-room-near-town',
     title: 'Self-contained room near town',
     description: 'A well-located self-contained room with running water and electricity. Close to town centre and public transport. Clean compound with security.',
-    image: 'Golden-Hour Row Houses.png',
+    image: 'houses/featured-1.jpg',
     rentAmount: 450000,
     rentPeriod: 'month',
     town: 'Kampala',
@@ -41,7 +48,7 @@ const SAMPLE_FEATURED: Listing[] = [
     slug: 'single-room-kireka',
     title: 'Single room in Kireka',
     description: 'A single room in a quiet area near schools and a market. Good for a student or first jobholder.',
-    image: 'Golden-Hour Hillside Settlement.png',
+    image: 'houses/featured-2.jpg',
     rentAmount: 350000,
     rentPeriod: 'month',
     town: 'Kampala',
@@ -54,7 +61,7 @@ const SAMPLE_FEATURED: Listing[] = [
     slug: 'two-bedroom-bwaise',
     title: 'Two-bedroom house near Bwaise',
     description: 'A two-bedroom house with a sitting room, store and compound. Close to a road with easy access.',
-    image: 'Colorful Self-Contained Urban Home-2.png',
+    image: 'houses/featured-3.jpg',
     rentAmount: 1200000,
     rentPeriod: 'month',
     town: 'Kampala',
@@ -67,7 +74,7 @@ const SAMPLE_FEATURED: Listing[] = [
     slug: 'studio-mpererwe',
     title: 'Studio in Mpererwe',
     description: 'A modern studio with kitchenette and sitting area. Short walk to the main road.',
-    image: 'Golden-Hour Row Houses.png',
+    image: 'houses/featured-4.jpg',
     rentAmount: 700000,
     rentPeriod: 'month',
     town: 'Kampala',
@@ -145,7 +152,7 @@ export function HomePage() {
             ))}
             <div className="hero-badge" data-what="badge">
               <Icon name="home" size={16} aria-hidden="true" />
-              <span>Erikot House Rentals · a product of Aidomex Group Ltd</span>
+              <span>Erikot Properties · a product of Aidomex Group Ltd</span>
             </div>
             <button className="hero-arrows hero-arrow-left" data-what="arrow" onClick={() => setGalleryIndex((prev) => (prev > 0 ? prev - 1 : SAMPLE_GALLERY.length - 1))} aria-label="Previous photo">
               <Icon name="chevronLeft" size={18} aria-hidden="true" />
@@ -155,11 +162,11 @@ export function HomePage() {
             </button>
           </div>
           <div className="hero-content" data-what="content">
-            <h1 className="hero-title" data-what="title">Find a rental that suits you.</h1>
-            <p className="hero-sub" data-what="sub">Affordable rooms, homes and apartments across Uganda.</p>
+            <h1 className="hero-title" data-what="title">Discover. Match. Rent. Buy. Manage.</h1>
+            <p className="hero-sub" data-what="sub">One unified property platform: verified listings, smart matches for your requirements, secure payments and full management across Uganda.</p>
             <div className="hero-cta" data-what="cta">
-              <Link to={ROUTES.EXPLORE} className="btn btn-primary btn-lg" data-what="explore">
-                <Icon name="search" size={18} aria-hidden="true" /> Explore Rentals
+              <Link to={ROUTES.MARKETPLACE} className="btn btn-primary btn-lg" data-what="explore">
+                <Icon name="search" size={18} aria-hidden="true" /> Discover Properties
               </Link>
               <Link to={ROUTES.POST_PROPERTY} className="btn btn-secondary btn-lg" data-what="post">
                 <Icon name="plus" size={18} aria-hidden="true" /> Post a Property
@@ -208,13 +215,13 @@ export function HomePage() {
               landlords and agents directly.
             </p>
             <div className="home-about-actions">
-              <Link to={ROUTES.ABOUT} className="btn btn-secondary btn-sm">About EHR</Link>
+              <Link to={ROUTES.ABOUT} className="btn btn-secondary btn-sm">About ERIKOT PROPERTIES</Link>
               <a href={CONTACT.phoneTel} className="btn btn-ghost btn-sm">
                 <Icon name="phone" size={14} aria-hidden="true" /> {CONTACT.phoneDisplay}
               </a>
             </div>
           </div>
-          <img src="/assets/Golden-Hour Hillside Settlement.png" alt="Homes across a Ugandan hillside" loading="lazy" width={420} height={260} className="home-about-img" />
+          <img src="/assets/houses/about.jpg" alt="Family home with a large lawn" loading="lazy" width={420} height={260} className="home-about-img" />
         </section>
 
         {/* Trust strip */}
@@ -374,10 +381,10 @@ export function HomePage() {
         <section className="gallery-section" data-what="gallery">
           <div className="gallery-header" data-what="header">
             <h2 className="section-title" data-what="title">Ugandan homes and spaces</h2>
-            <p className="section-sub" data-what="sub">Real photos of rentals and streets across the country.</p>
+            <p className="section-sub" data-what="sub">Illustrative photos of homes and spaces.</p>
           </div>
           <div className="gallery-grid card" style={{ background: 'var(--color-bg)', borderRadius: '14px', padding: 4 }}>
-            {SAMPLE_GALLERY.slice(0, 3).map((item, i) => (
+            {SAMPLE_SHOWCASE.map((item, i) => (
               <div key={i} className="gallery-item" data-what={`item-${i}`}>
                 <img src={item.src} alt={item.alt} loading="lazy" width={400} height={260} className="gallery-img" />
                 <div className="gallery-caption" data-what="caption">{item.alt}</div>

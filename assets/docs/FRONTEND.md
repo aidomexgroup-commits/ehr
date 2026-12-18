@@ -59,7 +59,7 @@ Centralize API calls in a typed client. Handle session credentials with `credent
 Use abortable requests for changing search filters. Debounce free-text search. Handle 401, 403, 404, 422, 429 and network failures distinctly.
 
 ## 6. Asset guidance
-Use the supplied Erikot House Rentals logo as the brand mark. Use the supplied property images as visual assets after checking their dimensions, image quality and rights. Store optimized public assets in the web app's static asset folder or R2 as appropriate. Do not place large original images in the initial JavaScript bundle.
+Use the supplied Erikot Properties logo as the brand mark. Use the supplied property images as visual assets after checking their dimensions, image quality and rights. Store optimized public assets in the web app's static asset folder or R2 as appropriate. Do not place large original images in the initial JavaScript bundle.
 
 Suggested visual direction: bright, welcoming, trustworthy and practical; property photography should feel recognizably Ugandan and represent varied budgets. Ensure text remains legible over full-bleed photography with an overlay/gradient.
 

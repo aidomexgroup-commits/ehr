@@ -15,11 +15,12 @@ interface NavBarProps {
 // Contact and Post Property. Nothing else is crowded into the bar.
 const NAV_LINKS = [
   { to: ROUTES.HOME, label: 'Home', icon: 'home' },
-  { to: ROUTES.EXPLORE, label: 'Explore Rentals', icon: 'search' },
+  { to: ROUTES.MARKETPLACE, label: 'Discover', icon: 'search' },
+  { to: ROUTES.EXPLORE, label: 'Explore Rentals', icon: 'grid' },
   { to: ROUTES.MAP, label: 'Map', icon: 'map' },
   { to: ROUTES.CATEGORIES, label: 'Categories', icon: 'grid' },
   { to: ROUTES.ABOUT, label: 'About', icon: 'landmark' },
-  { to: ROUTES.CONTACT, label: 'Contact', icon: 'message' },
+  { to: ROUTES.PORTAL, label: 'Portal', icon: 'user' },
 ] as const;
 
 export function NavBar({ user, showPostButton = true }: NavBarProps) {
@@ -36,11 +37,11 @@ export function NavBar({ user, showPostButton = true }: NavBarProps) {
   return (
     <header className="navbar" role="banner">
       <div className="navbar-inner container">
-        <Link to={ROUTES.HOME} className="brand" aria-label="Erikot House Rentals home">
+        <Link to={ROUTES.HOME} className="brand" aria-label="Erikot Properties home">
           <LogoMark size={30} />
           <span className="brand-text">
             <span className="brand-name">Erikot</span>
-            <span className="brand-sub">House Rentals</span>
+            <span className="brand-sub">Properties</span>
           </span>
         </Link>
 
@@ -61,18 +62,18 @@ export function NavBar({ user, showPostButton = true }: NavBarProps) {
           <a
             href={CONTACT.phoneTel}
             className="nav-icon-btn"
-            aria-label={`Call EHR on ${CONTACT.phoneDisplay}`}
+            aria-label={`Call ERIKOT PROPERTIES on ${CONTACT.phoneDisplay}`}
             title={`Call ${CONTACT.phoneDisplay}`}
           >
             <Icon name="phone" size={18} aria-hidden="true" />
           </a>
           <a
-            href={whatsAppLink('Hello EHR, I would like to ask about a rental.')}
+            href={whatsAppLink('Hello ERIKOT PROPERTIES, I would like to ask about a rental.')}
             className="nav-icon-btn"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Message EHR on WhatsApp"
-            title="WhatsApp EHR"
+            aria-label="Message ERIKOT PROPERTIES on WhatsApp"
+            title="WhatsApp ERIKOT PROPERTIES"
           >
             <Icon name="whatsapp" size={18} aria-hidden="true" />
           </a>
@@ -126,7 +127,7 @@ export function NavBar({ user, showPostButton = true }: NavBarProps) {
                 <Icon name="phone" size={15} aria-hidden="true" /> {CONTACT.phoneDisplay}
               </a>
               <a
-                href={whatsAppLink('Hello EHR, I would like to ask about a rental.')}
+                href={whatsAppLink('Hello ERIKOT PROPERTIES, I would like to ask about a rental.')}
                 className="btn btn-secondary btn-sm"
                 target="_blank"
                 rel="noopener noreferrer"

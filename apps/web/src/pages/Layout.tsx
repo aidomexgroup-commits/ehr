@@ -20,6 +20,8 @@ import { AcceptableUsePage } from '@/features/src/landing/AcceptableUsePage';
 import { ComplaintsPage } from '@/features/src/landing/ComplaintsPage';
 import { LegalNoticesPage } from '@/features/src/landing/LegalNoticesPage';
 import { PageNotFound } from '@/features/src/landing/PageNotFound';
+import { PortalPage } from '@/features/src/portal/PortalPage';
+import { MarketplacePage } from '@/features/src/marketplace/MarketplacePage';
 
 import { DashboardPage } from '@/features/src/auth/DashboardPage';
 import { DashboardListingsPage } from '@/features/src/auth/DashboardListingsPage';
@@ -73,6 +75,8 @@ const routeTree = [
   { path: ROUTES.DASHBOARD_LISTINGS, element: <DashboardListingsPage /> },
   { path: ROUTES.DASHBOARD_LISTING_NEW, element: <DashboardListingNewPage /> },
   { path: ROUTES.DASHBOARD_LISTING_EDIT, element: <DashboardListingEditPage /> },
+  { path: ROUTES.MARKETPLACE, element: <MarketplacePage /> },
+  { path: ROUTES.PORTAL, element: <PortalPage /> },
   { path: ROUTES.ADMIN, element: <AdminPage /> },
   { path: ROUTES.ADMIN_LISTINGS, element: <AdminListingsPage /> },
   { path: ROUTES.ADMIN_REPORTS, element: <AdminReportsPage /> },

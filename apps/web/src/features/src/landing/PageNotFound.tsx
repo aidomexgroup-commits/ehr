@@ -26,7 +26,7 @@ export function PageNotFound() {
               <Icon name="search" size={18} aria-hidden="true" /> Explore rentals
             </Link>
             <Link to={ROUTES.CONTACT} className="btn btn-secondary btn-lg">
-              <Icon name="message" size={18} aria-hidden="true" /> Contact EHR
+              <Icon name="message" size={18} aria-hidden="true" /> Contact ERIKOT PROPERTIES
             </Link>
           </div>
           <p className="not-found-help">

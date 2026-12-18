@@ -1,6 +1,6 @@
 // Map provider abstraction.
 //
-// The map is a core EHR feature, so the tile source, attribution and geocoding
+// The map is a core ERIKOT PROPERTIES feature, so the tile source, attribution and geocoding
 // provider are configuration rather than hard-coded. The development defaults
 // use OpenStreetMap's public tile server and Nominatim, which are fine for
 // development and low-volume testing but MUST NOT be treated as unlimited

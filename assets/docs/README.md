@@ -1,13 +1,13 @@
-# Erikot House Rentals (EHR)
+# Erikot Properties 
 ## Project documentation
 
-**Product:** Erikot House Rentals  
-**Acronym:** EHR  
+**Product:** Erikot Properties  
+**Acronym:** ERIKOT PROPERTIES  
 **Market:** Uganda — all cities, towns and districts  
 **Product type:** Rental and accommodation discovery marketplace  
 **Stack:** React + Vite + TypeScript, Cloudflare Workers, Cloudflare D1, Cloudflare R2, Cloudflare Turnstile
 
-This documentation is the product and engineering baseline for building EHR. It describes the intended system; it does not claim that the application, infrastructure, integrations, or security controls have already been implemented.
+This documentation is the product and engineering baseline for building ERIKOT PROPERTIES. It describes the intended system; it does not claim that the application, infrastructure, integrations, or security controls have already been implemented.
 
 ### Product purpose
 Help people in Uganda find places to rent, with particular attention to low- and middle-income renters, without excluding higher-end accommodation. The platform is rental-only: it does not support property sales or purchases.
@@ -29,7 +29,7 @@ Help people in Uganda find places to rent, with particular attention to low- and
 | [Wrangler template](wrangler.example.toml) | Illustrative Worker and D1/R2 binding configuration |
 
 ### Product rules to preserve
-1. EHR is for rentals and accommodation only; no sale listings.
+1. ERIKOT PROPERTIES is for rentals and accommodation only; no sale listings.
 2. Coverage is intended for Uganda-wide cities and towns, not Kampala alone.
 3. Support budget rooms and ordinary homes as well as premium properties.
 4. Tenants can browse without creating an account.
